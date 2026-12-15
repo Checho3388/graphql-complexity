@@ -57,6 +57,72 @@ build_complexity_extension(
 
 ---
 
+## Ariadne
+
+Ariadne accepts `graphql-core` validation rules, so use `build_complexity_rule`. No extra install needed:
+
+```python
+from ariadne import QueryType, make_executable_schema
+from ariadne.asgi import GraphQL
+from graphql_complexity import SimpleEstimator
+from graphql_complexity.extensions.validation_rule import build_complexity_rule
+
+type_defs = "type Query { hello: String! }"
+query = QueryType()
+
+
+@query.field("hello")
+def resolve_hello(*_):
+    return "Hello world!"
+
+
+schema = make_executable_schema(type_defs, query)
+rule = build_complexity_rule(SimpleEstimator(complexity=1), max_complexity=100)
+
+app = GraphQL(schema, validation_rules=[rule])
+```
+
+Over-budget queries are rejected during validation, before any resolver runs.
+
+---
+
+## Graphene
+
+Graphene schemas expose a plain `graphql-core` schema, so you can run the rule with `graphql.validate`
+before executing:
+
+```python
+from graphene import ObjectType, Schema, String
+from graphql import parse, validate
+from graphql_complexity import SimpleEstimator
+from graphql_complexity.extensions.validation_rule import build_complexity_rule
+
+
+class Query(ObjectType):
+    hello = String()
+
+
+schema = Schema(query=Query)
+rule = build_complexity_rule(SimpleEstimator(complexity=1), max_complexity=100)
+
+errors = validate(schema.graphql_schema, parse("{ hello }"), [rule])
+if errors:
+    ...  # return the errors to the client instead of executing
+```
+
+For Graphene-Django see the middleware example in the next section.
+
+### `build_complexity_rule` reference
+
+```python
+build_complexity_rule(
+    estimator: ComplexityEstimator | None = None,  # defaults to SimpleEstimator()
+    max_complexity: int | None = None,
+) -> type[ValidationRule]
+```
+
+---
+
 ## Django
 
 With Graphene-Django, the cleanest integration point is a custom middleware class that intercepts
