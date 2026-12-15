@@ -4,8 +4,8 @@ about: Suggest an integration or improvement
 labels: enhancement
 ---
 
-**Problem you are trying to solve**
+## Problem you are trying to solve
 
-**Proposed solution**
+## Proposed solution
 
-**Framework / use case**
+## Framework / use case
