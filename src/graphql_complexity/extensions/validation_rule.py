@@ -1,9 +1,7 @@
-"""
-Framework-agnostic integration: a ``graphql-core`` validation rule.
+"""Framework-agnostic integration: a ``graphql-core`` validation rule.
 
 Works with anything that accepts ``graphql-core`` validation rules, such as
-Ariadne (``validation_rules=[...]``) or a plain ``graphql.validate`` call.
-"""
+Ariadne (``validation_rules=[...]``) or a plain ``graphql.validate`` call."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
