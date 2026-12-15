@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
 ### Added
 
 - `build_complexity_rule` (`graphql_complexity.extensions.validation_rule`): a framework-agnostic `graphql-core` validation rule, usable with Ariadne (`validation_rules=[...]`), Graphene and any `graphql-core` server.
