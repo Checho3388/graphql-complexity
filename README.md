@@ -9,7 +9,7 @@
 [![Python Version](https://img.shields.io/pypi/pyversions/graphql-complexity)](https://pypi.org/project/graphql-complexity/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Python library to compute the complexity of a GraphQL operation. Protect your API from expensive queries and potential DoS attacks by calculating complexity before execution.
+Python library for **GraphQL query cost analysis and complexity limiting**. Protect your API from expensive queries, deeply nested requests and DoS attacks by calculating complexity before execution. Works with Strawberry, Ariadne, Graphene, FastAPI, Flask and any `graphql-core` server.
 
 🎮 **Try it live:** [graphql-complexity playground](https://graphql-complexity-playground-production.up.railway.app/)
 📖 **Full docs:** [graphql-complexity.readthedocs.io](https://graphql-complexity.readthedocs.io)
@@ -64,8 +64,45 @@ See the [estimators docs](https://graphql-complexity.readthedocs.io/en/latest/gu
 
 ## Integrations
 
-See the [integrations docs](https://graphql-complexity.readthedocs.io/en/latest/guides/integrations.html) for examples
-about how this library integrates with `strawberry`, `FastAPI`, `Flask` and `graphene-django`.
+| Framework | How |
+|---|---|
+| Strawberry (incl. FastAPI) | `build_complexity_extension` |
+| Ariadne | `build_complexity_rule` → `validation_rules=[...]` |
+| Graphene / Graphene-Django | `build_complexity_rule` with `graphql.validate`, or middleware |
+| Flask, any `graphql-core` server | `build_complexity_rule` or `get_complexity` |
+
+Ariadne in 3 lines:
+
+```python
+from graphql_complexity import SimpleEstimator
+from graphql_complexity.extensions.validation_rule import build_complexity_rule
+
+rule = build_complexity_rule(SimpleEstimator(complexity=1), max_complexity=100)
+app = GraphQL(schema, validation_rules=[rule])
+```
+
+See the [integrations docs](https://graphql-complexity.readthedocs.io/en/latest/guides/integrations.html) for full examples.
+
+## Why graphql-complexity?
+
+| | graphql-complexity | Depth-limit only | Hand-rolled checks |
+|---|---|---|---|
+| Per-field cost (not just depth) | ✅ | ❌ | ⚠️ |
+| Argument multipliers (`limit`, `first`, `ids`) | ✅ | ❌ | ⚠️ |
+| `@complexity` schema directives | ✅ | ❌ | ❌ |
+| Custom estimators | ✅ | ❌ | ✅ |
+| Explain which fields cost what | ✅ | ❌ | ❌ |
+| Rejects before any resolver runs | ✅ | ✅ | ⚠️ |
+
+## Stability and versioning
+
+Follows [Semantic Versioning](https://semver.org). The public API is what is exported from
+`graphql_complexity` and `graphql_complexity.extensions.*`. Breaking changes only happen in major
+releases and are listed in the [changelog](CHANGELOG.md). Supported: Python 3.10–3.13, `graphql-core` 3.2+.
+
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 
 ## Credits
