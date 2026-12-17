@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "graphql_complexity"
-version = "1.2.0"
+version = "1.2.1"
 description = "A python library that provides complexity calculation helpers for GraphQL"
 authors = ["Checho3388 <ezequiel.grondona@gmail.com>"]
 packages = [
