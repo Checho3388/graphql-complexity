@@ -11,7 +11,7 @@
 
 Python library for **GraphQL query cost analysis and complexity limiting**. Protect your API from expensive queries, deeply nested requests and DoS attacks by calculating complexity before execution. Works with Strawberry, Ariadne, Graphene, FastAPI, Flask and any `graphql-core` server.
 
-🎮 **Try it live:** [graphql-complexity playground](https://graphql-complexity-playground-production.up.railway.app/)
+🎮 **Try it live:** [graphql-complexity playground](https://checho3388.github.io/graphql-complexity-playground/)
 📖 **Full docs:** [graphql-complexity.readthedocs.io](https://graphql-complexity.readthedocs.io)  
 ✍️ **Read more:** [Protecting your GraphQL API: the complexity problem you didn't know you had](https://medium.com/@ezequiel.grondona/protecting-your-graphql-api-the-complexity-problem-you-didnt-know-you-had-b74425d4bd8b)
 
