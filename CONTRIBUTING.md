@@ -64,6 +64,16 @@ All code must include tests:
 pytest tests/ -v --cov=src/graphql_complexity
 ```
 
+### Benchmarks
+
+Benchmarks live in `tests/benchmarks/` and use the `pytest-benchmark` API. They run
+with [CodSpeed](https://codspeed.io) on every pull request, which reports any
+performance change. To run them locally:
+
+```bash
+poetry run pytest tests/benchmarks/ --codspeed
+```
+
 ### Questions?
 
 Feel free to open an issue or start a discussion!
