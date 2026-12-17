@@ -56,9 +56,9 @@ class ComplexityVisitor(Visitor):
         return self.root
 
     def enter_variable_definition(self, node, key, parent, path, ancestors):
-        input_variable = self.variables.get(node.variable.name.value)
-        if input_variable is None:
-            self.variables[node.variable.name.value] = node.default_value.value
+        name = node.variable.name.value
+        if self.variables.get(name) is None and node.default_value is not None:
+            self.variables[name] = node.default_value.value
 
     def enter_directive(self, node, key, parent, path, ancestors):
         if not should_include_field(node, self.variables):
@@ -99,12 +99,14 @@ class ComplexityVisitor(Visitor):
 
 def should_include_field(node: DirectiveNode, variables: dict[str, Any]) -> bool:
     """Check if a field should be ignored based on the 'skip' and 'include' directives."""
-    if node.name.value == GraphQLIncludeDirective.name:
+    if node.name.value in (GraphQLIncludeDirective.name, GraphQLSkipDirective.name):
         value = get_node_argument_value(node=node, arg_name="if", variables=variables)
-        return bool(value)
-
-    if node.name.value == GraphQLSkipDirective.name:
-        value = get_node_argument_value(node=node, arg_name="if", variables=variables)
+        if value is None:
+            # The value is a variable that is only known at execution time. Be
+            # conservative: count the field, otherwise a client could hide cost.
+            return True
+        if node.name.value == GraphQLIncludeDirective.name:
+            return bool(value)
         return not bool(value)
 
     return True

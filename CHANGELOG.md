@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `get_complexity` no longer crashes with `AttributeError` on operations that declare a variable without a default value (e.g. `query ($n: Int) { ... }`).
+- `@include(if: $var)` / `@skip(if: $var)` with a variable whose value is unknown at analysis time now counts the field instead of silently excluding it.
+
 ## [1.2.0] - 2026-12-15
 
 ### Added
