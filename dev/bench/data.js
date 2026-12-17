@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797510468618,
+  "lastUpdate": 1797511239881,
   "repoUrl": "https://github.com/Checho3388/graphql-complexity",
   "entries": {
     "Benchmark": [
@@ -2268,6 +2268,114 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.0022645222358351406",
             "extra": "mean: 6.577496097221876 msec\nrounds: 144"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ezequiel.grondona@gmail.com",
+            "name": "Cheche",
+            "username": "Checho3388"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1bada173e946bf7c4001e2f80be6873d1c6aeba8",
+          "message": "Merge pull request #41 from Checho3388/docs/medium-post\n\nLink Medium article from README",
+          "timestamp": "2026-12-17T09:27:13-03:00",
+          "tree_id": "9e12d39a51791db227f88c58aa641cd70143c114",
+          "url": "https://github.com/Checho3388/graphql-complexity/commit/1bada173e946bf7c4001e2f80be6873d1c6aeba8"
+        },
+        "date": 1797511239007,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_without_extension_simple_query",
+            "value": 1326.0063974882048,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0010170097672672828",
+            "extra": "mean: 754.1441744883401 usec\nrounds: 831"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_without_extension_complex_query",
+            "value": 572.8538423669044,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0014121784819402074",
+            "extra": "mean: 1.7456459676838738 msec\nrounds: 557"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_without_extension_deep_query",
+            "value": 226.6981933325367,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0020711050769250967",
+            "extra": "mean: 4.411151166666469 msec\nrounds: 204"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_simple_estimator_simple_query",
+            "value": 1183.6526738561142,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0010609444204246687",
+            "extra": "mean: 844.8424289383736 usec\nrounds: 1168"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_simple_estimator_complex_query",
+            "value": 531.6290191201517,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0007969280697568494",
+            "extra": "mean: 1.8810109381444307 msec\nrounds: 485"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_simple_estimator_deep_query",
+            "value": 207.78688246628397,
+            "unit": "iter/sec",
+            "range": "stddev: 0.002301387705442648",
+            "extra": "mean: 4.812623338541415 msec\nrounds: 192"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_directives_estimator_simple_query",
+            "value": 1199.5512476397917,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0008963843764116866",
+            "extra": "mean: 833.6450834989968 usec\nrounds: 1006"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_directives_estimator_complex_query",
+            "value": 533.5686333108058,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0008583367431617676",
+            "extra": "mean: 1.8741731383177018 msec\nrounds: 535"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_directives_estimator_deep_query",
+            "value": 205.2685905695502,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0026939747486096855",
+            "extra": "mean: 4.87166593401037 msec\nrounds: 197"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_arguments_estimator_simple_query",
+            "value": 1195.2606373010603,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0009354596526151761",
+            "extra": "mean: 836.6376075581594 usec\nrounds: 1032"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_arguments_estimator_complex_query",
+            "value": 533.663615047376,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0008493846211417725",
+            "extra": "mean: 1.8738395719768621 msec\nrounds: 521"
+          },
+          {
+            "name": "tests/benchmarks/test_benchmark_strawberry_extension.py::test_arguments_estimator_deep_query",
+            "value": 205.62672318147833,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00275105335061692",
+            "extra": "mean: 4.863181130000491 msec\nrounds: 200"
           }
         ]
       }
