@@ -3,25 +3,35 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from graphql import (
-    VariableNode,
+    Undefined,
     get_named_type,
     is_introspection_type,
+    value_from_ast_untyped,
 )
 
 if TYPE_CHECKING:
     from graphql import DirectiveNode, FieldNode
 
 
-def get_node_argument_value(node: FieldNode | DirectiveNode, arg_name: str, variables: dict[str, Any]) -> Any:
-    """Returns the value of the argument given by parameter."""
+def get_node_argument_value(
+    node: FieldNode | DirectiveNode,
+    arg_name: str,
+    variables: dict[str, Any],
+    type_info=None,
+) -> Any:
+    """Return an argument's runtime value, including variable and schema defaults."""
     arg = next((arg for arg in node.arguments or () if arg.name.value == arg_name), None)
-    if not arg:
-        raise ValueError(f"Value for {arg_name!r} not found in {node.name.value!r} arguments")
+    if arg is not None:
+        return value_from_ast_untyped(arg.value, variables)
 
-    if isinstance(arg.value, VariableNode):
-        return variables.get(arg.value.name.value)
+    # GraphQL applies schema argument defaults when the client omits an argument.
+    if type_info is not None:
+        field_def = type_info.get_field_def()
+        arg_def = field_def.args.get(arg_name) if field_def is not None else None
+        if arg_def is not None and arg_def.default_value is not Undefined:
+            return arg_def.default_value
 
-    return arg.value.value
+    raise ValueError(f"Value for {arg_name!r} not found in arguments")
 
 
 def is_meta_type(type_, node) -> bool:

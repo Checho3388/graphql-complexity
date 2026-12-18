@@ -1,4 +1,4 @@
-from graphql import IntValueNode, ListValueNode
+from graphql import value_from_ast_untyped
 from graphql_complexity.estimators.base import ComplexityEstimator
 
 
@@ -23,22 +23,50 @@ class ArgumentsEstimator(ComplexityEstimator):
         self.default_complexity = default_complexity
 
     def get_field_complexity(self, node, type_info, path) -> int:
-        multiplier = self._get_multiplier(node)
+        return self.default_complexity * self._get_multiplier(node, type_info, {}, None)
+
+    def get_field_complexity_with_variables(
+        self, node, type_info, path, variables, max_multiplier=None
+    ) -> int:
+        multiplier = self._get_multiplier(
+            node, type_info, variables, max_multiplier
+        )
         return self.default_complexity * multiplier
 
-    def _get_multiplier(self, node) -> int:
+    def _get_multiplier(self, node, type_info, variables, max_multiplier) -> int:
         for arg in node.arguments or []:
-            if arg.name.value in self.multipliers:
-                value = self._extract_value(arg.value)
-                if value is not None:
-                    return value
+            if arg.name.value not in self.multipliers:
+                continue
+            value = value_from_ast_untyped(arg.value, variables)
+            multiplier = self._extract_value(value)
+            if multiplier is not None:
+                return (
+                    min(multiplier, max_multiplier)
+                    if max_multiplier is not None
+                    else multiplier
+                )
+
+        # If the client omitted the argument, GraphQL may supply a schema default.
+        field_def = type_info.get_field_def()
+        if field_def is not None:
+            for name in self.multipliers:
+                arg_def = field_def.args.get(name)
+                if arg_def is not None:
+                    from graphql import Undefined
+
+                    if arg_def.default_value is not Undefined:
+                        multiplier = self._extract_value(arg_def.default_value)
+                        if multiplier is not None:
+                            return (
+                                min(multiplier, max_multiplier)
+                                if max_multiplier is not None
+                                else multiplier
+                            )
         return 1
 
-    def _extract_value(self, value_node) -> int | None:
-        # limit: 10  →  10
-        if isinstance(value_node, IntValueNode):
-            return int(value_node.value)
-        # ids: ["a", "b", "c"]  →  3 (length of list)
-        if isinstance(value_node, ListValueNode):
-            return len(value_node.values)
+    def _extract_value(self, value) -> int | None:
+        if isinstance(value, int) and not isinstance(value, bool):
+            return max(0, value)
+        if isinstance(value, list):
+            return len(value)
         return None

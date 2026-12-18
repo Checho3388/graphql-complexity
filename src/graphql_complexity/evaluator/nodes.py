@@ -4,7 +4,7 @@ import dataclasses
 import logging
 from typing import TYPE_CHECKING, Any
 
-from graphql import GraphQLList
+from graphql import GraphQLList, GraphQLNonNull
 
 from graphql_complexity.evaluator.utils import get_node_argument_value, is_meta_type
 
@@ -109,26 +109,43 @@ def build_node(
     type_ = type_info.get_type()
     if is_meta_type(type_, node):
         return MetaField(name=node.name.value)
+    while isinstance(type_, GraphQLNonNull):
+        type_ = type_.of_type
     if isinstance(type_, GraphQLList):
-        return build_list_node(node, complexity, variables, config)
+        return build_list_node(node, type_info, complexity, variables, config)
     return Field(
         name=node.name.value,
         complexity=complexity,
     )
 
 
-def build_list_node(node: FieldNode, complexity: int, variables: dict[str, Any], config: Config) -> ListField:
+def build_list_node(
+    node: FieldNode,
+    type_info: TypeInfo,
+    complexity: int,
+    variables: dict[str, Any],
+    config: Config,
+) -> ListField:
     """Build a list complexity node from a field node."""
     if config.count_arg_name:
         try:
             count = int(
-                get_node_argument_value(node=node, arg_name=config.count_arg_name, variables=variables)
+                get_node_argument_value(
+                    node=node,
+                    arg_name=config.count_arg_name,
+                    variables=variables,
+                    type_info=type_info,
+                )
             )
-        except ValueError:
+        except (TypeError, ValueError):
             logger.debug("Missing or invalid value for argument '%s' in node '%s'", config.count_arg_name, node)
             count = config.count_missing_arg_value
     else:
         count = 1
+
+    count = max(0, count)
+    if config.max_multiplier is not None:
+        count = min(count, config.max_multiplier)
     return ListField(
         name=node.name.value,
         complexity=complexity,
