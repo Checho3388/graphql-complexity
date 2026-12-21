@@ -24,12 +24,46 @@ Have an idea? [Open an issue](https://github.com/Checho3388/graphql-complexity/i
 ### Pull Requests
 
 1. Fork the repository
-1. Create a branch: `git checkout -b feature/your-feature`
+1. Create a branch: `git checkout -b feat/your-feature`
 1. Make your changes
 1. Run tests: `pytest tests/ -v`
-1. Commit: `git commit -m "Add your feature"`
-1. Push: `git push origin feature/your-feature`
-1. Open a Pull Request
+1. Push: `git push origin feat/your-feature`
+1. Open a Pull Request whose **title follows [Conventional Commits](#commit-and-pr-title-convention)**
+
+Pull requests are **squash-merged**: the PR title becomes the commit message on `main`, so
+the title (not the individual commits on your branch) decides the release. A CI check
+rejects titles that are not Conventional Commits.
+
+### Commit and PR title convention
+
+Format: `type(optional scope): short description`
+
+| Type | Release | Use for |
+| --- | --- | --- |
+| `fix` | patch | Bug fixes |
+| `perf` | patch | Performance improvements |
+| `feat` | minor | New backwards-compatible functionality |
+| `feat!`, `fix!`, ... or a `BREAKING CHANGE:` footer | major | Backwards-incompatible changes |
+| `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` | none | Everything that does not change the published behavior |
+
+Examples: `fix: handle fragments on interfaces`, `feat(estimators): add PathEstimator`,
+`feat!: drop Python 3.10`.
+
+**Breaking changes.** Mark the title with `!` (or add a `BREAKING CHANGE: <what and how to migrate>`
+footer to the PR description, which becomes the squash commit body). Besides API removals,
+treat any change that **alters computed complexity scores** for existing queries as breaking
+or at least call it out in the title and description: users set rate limits and rejection
+thresholds against those numbers. The version bump is only as good as the title, so
+reviewers should check it before merging.
+
+### Releases
+
+Releases are fully automated with
+[python-semantic-release](https://python-semantic-release.readthedocs.io/). When a commit lands
+on `main` and CI passes, the `Release` workflow reads the Conventional Commits since the last
+tag and, if any of them warrants a release, bumps the version in `pyproject.toml`, updates
+`CHANGELOG.md`, tags `vX.Y.Z`, creates the GitHub release and publishes to PyPI. Do not bump
+the version or edit `CHANGELOG.md` by hand.
 
 ### Development Setup
 
