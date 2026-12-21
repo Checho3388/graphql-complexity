@@ -13,6 +13,25 @@ if TYPE_CHECKING:
     from graphql import DirectiveNode, FieldNode
 
 
+def get_argument_default(arg_def) -> Any:
+    """Return an argument definition's default value, or Undefined if it has none.
+
+    Supports graphql-core 3.2 (``default_value``) and 3.3 (``default`` holding a
+    value or an AST literal).
+    """
+    value = getattr(arg_def, "default_value", Undefined)
+    if value is not Undefined:
+        return value
+    default = getattr(arg_def, "default", None)
+    if default is None:
+        return Undefined
+    if default.value is not Undefined:
+        return default.value
+    if default.literal is not None:
+        return value_from_ast_untyped(default.literal)
+    return Undefined
+
+
 def get_node_argument_value(
     node: FieldNode | DirectiveNode,
     arg_name: str,
@@ -28,8 +47,10 @@ def get_node_argument_value(
     if type_info is not None:
         field_def = type_info.get_field_def()
         arg_def = field_def.args.get(arg_name) if field_def is not None else None
-        if arg_def is not None and arg_def.default_value is not Undefined:
-            return arg_def.default_value
+        if arg_def is not None:
+            default = get_argument_default(arg_def)
+            if default is not Undefined:
+                return default
 
     raise ValueError(f"Value for {arg_name!r} not found in arguments")
 

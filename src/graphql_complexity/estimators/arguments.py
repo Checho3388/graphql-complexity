@@ -1,4 +1,6 @@
-from graphql import value_from_ast_untyped
+from graphql import Undefined, value_from_ast_untyped
+
+from graphql_complexity.evaluator.utils import get_argument_default
 from graphql_complexity.estimators.base import ComplexityEstimator
 
 
@@ -52,10 +54,9 @@ class ArgumentsEstimator(ComplexityEstimator):
             for name in self.multipliers:
                 arg_def = field_def.args.get(name)
                 if arg_def is not None:
-                    from graphql import Undefined
-
-                    if arg_def.default_value is not Undefined:
-                        multiplier = self._extract_value(arg_def.default_value)
+                    default = get_argument_default(arg_def)
+                    if default is not Undefined:
+                        multiplier = self._extract_value(default)
                         if multiplier is not None:
                             return (
                                 min(multiplier, max_multiplier)
