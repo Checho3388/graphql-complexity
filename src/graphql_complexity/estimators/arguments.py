@@ -36,34 +36,38 @@ class ArgumentsEstimator(ComplexityEstimator):
         return self.default_complexity * multiplier
 
     def _get_multiplier(self, node, type_info, variables, max_multiplier) -> int:
+        multiplier = self._multiplier_from_query(node, variables)
+        if multiplier is None:
+            # If the client omitted the argument, GraphQL may supply a schema default.
+            multiplier = self._multiplier_from_schema_default(type_info)
+        if multiplier is None:
+            return 1
+        return multiplier if max_multiplier is None else min(multiplier, max_multiplier)
+
+    def _multiplier_from_query(self, node, variables) -> int | None:
         for arg in node.arguments or []:
             if arg.name.value not in self.multipliers:
                 continue
-            value = value_from_ast_untyped(arg.value, variables)
-            multiplier = self._extract_value(value)
+            multiplier = self._extract_value(value_from_ast_untyped(arg.value, variables))
             if multiplier is not None:
-                return (
-                    min(multiplier, max_multiplier)
-                    if max_multiplier is not None
-                    else multiplier
-                )
+                return multiplier
+        return None
 
-        # If the client omitted the argument, GraphQL may supply a schema default.
+    def _multiplier_from_schema_default(self, type_info) -> int | None:
         field_def = type_info.get_field_def()
-        if field_def is not None:
-            for name in self.multipliers:
-                arg_def = field_def.args.get(name)
-                if arg_def is not None:
-                    default = get_argument_default(arg_def)
-                    if default is not Undefined:
-                        multiplier = self._extract_value(default)
-                        if multiplier is not None:
-                            return (
-                                min(multiplier, max_multiplier)
-                                if max_multiplier is not None
-                                else multiplier
-                            )
-        return 1
+        if field_def is None:
+            return None
+        for name in self.multipliers:
+            arg_def = field_def.args.get(name)
+            if arg_def is None:
+                continue
+            default = get_argument_default(arg_def)
+            if default is Undefined:
+                continue
+            multiplier = self._extract_value(default)
+            if multiplier is not None:
+                return multiplier
+        return None
 
     def _extract_value(self, value) -> int | None:
         if isinstance(value, int) and not isinstance(value, bool):

@@ -155,3 +155,51 @@ def test_negative_multiplier_cap_is_rejected():
 
     with pytest.raises(ValueError, match="max_multiplier"):
         Config(max_multiplier=-1)
+
+
+def test_get_field_complexity_without_variables_uses_literal_multiplier():
+    from graphql import parse
+
+    schema = build_schema(_schema)
+    field = parse("query { books(limit: 4) }").definitions[0].selection_set.selections[0]
+
+    class _Info:
+        def get_field_def(self):
+            return schema.query_type.fields["books"]
+
+    assert ArgumentsEstimator(multipliers=["limit"]).get_field_complexity(field, _Info(), []) == 4
+
+
+def test_get_argument_default_supports_graphql_core_2_and_3_shapes():
+    from types import SimpleNamespace
+
+    from graphql import Undefined, parse_value
+
+    from graphql_complexity.evaluator.utils import get_argument_default
+
+    # graphql-core 3.2: plain ``default_value``
+    assert get_argument_default(SimpleNamespace(default_value=5)) == 5
+    # graphql-core 3.3: ``default`` holding a python value
+    undefined = SimpleNamespace(default_value=Undefined, default=SimpleNamespace(value=7, literal=None))
+    assert get_argument_default(undefined) == 7
+    # graphql-core 3.3: ``default`` holding an AST literal
+    literal = SimpleNamespace(
+        default_value=Undefined, default=SimpleNamespace(value=Undefined, literal=parse_value("[1, 2]"))
+    )
+    assert get_argument_default(literal) == [1, 2]
+    # no default at all
+    assert get_argument_default(SimpleNamespace(default_value=Undefined, default=None)) is Undefined
+    empty = SimpleNamespace(default_value=Undefined, default=SimpleNamespace(value=Undefined, literal=None))
+    assert get_argument_default(empty) is Undefined
+
+
+def test_missing_field_definition_falls_back_to_default_multiplier():
+    from graphql import parse
+
+    field = parse("query { unknown }").definitions[0].selection_set.selections[0]
+
+    class _Info:
+        def get_field_def(self):
+            return None
+
+    assert ArgumentsEstimator(multipliers=["limit"]).get_field_complexity(field, _Info(), []) == 1
