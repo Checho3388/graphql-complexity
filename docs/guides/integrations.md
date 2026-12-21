@@ -140,7 +140,7 @@ class ComplexityMiddleware:
         self.estimator = SimpleEstimator(complexity=1)
 
     def resolve(self, next, root, info, **args):
-        if not hasattr(info.context, '_complexity_checked'):
+        if not hasattr(info.context, "_complexity_checked"):
             complexity = get_complexity(
                 query=info.operation.loc.source.body,
                 schema=info.schema,
@@ -148,10 +148,7 @@ class ComplexityMiddleware:
             )
 
             if complexity > self.max_complexity:
-                raise GraphQLError(
-                    f"Query too complex: {complexity}. "
-                    f"Maximum allowed: {self.max_complexity}"
-                )
+                raise GraphQLError(f"Query too complex: {complexity}. Maximum allowed: {self.max_complexity}")
 
             info.context._complexity_checked = True
             info.context._query_complexity = complexity
@@ -268,14 +265,18 @@ class ComplexityGraphQLView(GraphQLView):
             return jsonify({"errors": [{"message": f"Complexity analysis failed: {e}"}]}), 400
 
         if complexity > MAX_COMPLEXITY:
-            return jsonify({
-                "errors": [{
-                    "message": (
-                        f"Query exceeds complexity limit. "
-                        f"Query complexity: {complexity}, max allowed: {MAX_COMPLEXITY}"
-                    )
-                }]
-            }), 400
+            return jsonify(
+                {
+                    "errors": [
+                        {
+                            "message": (
+                                f"Query exceeds complexity limit. "
+                                f"Query complexity: {complexity}, max allowed: {MAX_COMPLEXITY}"
+                            )
+                        }
+                    ]
+                }
+            ), 400
 
         # Store for logging/monitoring
         request.query_complexity = complexity

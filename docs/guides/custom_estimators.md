@@ -12,8 +12,7 @@ from graphql_complexity import ComplexityEstimator
 
 
 class MyEstimator(ComplexityEstimator):
-    def get_field_complexity(self, node, type_info, path) -> int:
-        ...
+    def get_field_complexity(self, node, type_info, path) -> int: ...
 ```
 
 ### Method Parameters
@@ -106,10 +105,7 @@ class MyEstimator(ComplexityEstimator):
     def get_field_complexity(self, node, type_info, path) -> int:
         return 1
 
-    def get_field_complexity_with_variables(
-        self, node, type_info, path, variables, max_multiplier=None
-    ) -> int:
-        ...
+    def get_field_complexity_with_variables(self, node, type_info, path, variables, max_multiplier=None) -> int: ...
 ```
 
 ---

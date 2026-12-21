@@ -30,11 +30,7 @@ query = """
     }
 """
 
-complexity = get_complexity(
-    query=query,
-    schema=schema,
-    estimator=SimpleEstimator(complexity=1)
-)
+complexity = get_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=1))
 
 if complexity > 10:
     raise Exception(f"Query is too complex: {complexity}")
