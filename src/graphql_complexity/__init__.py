@@ -5,6 +5,7 @@ from .estimators import (
     ArgumentsEstimator,
     ComplexityEstimator,
     DirectivesEstimator,
+    PathEstimator,
     SimpleEstimator,
 )
 
@@ -16,5 +17,6 @@ __all__ = [
     "ArgumentsEstimator",
     "ComplexityEstimator",
     "DirectivesEstimator",
+    "PathEstimator",
     "SimpleEstimator",
 ]

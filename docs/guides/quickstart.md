@@ -51,13 +51,15 @@ python complexity.py
 
 ## How It Works
 
-The `get_complexity` function accepts three arguments:
+The `get_complexity` function accepts three required arguments and two optional ones:
 
 | Argument | Type | Description |
 |---|---|---|
 | `query` | `str` | The GraphQL query string to analyse |
 | `schema` | `GraphQLSchema` | The schema the query runs against |
 | `estimator` | `ComplexityEstimator` | The strategy used to score each field |
+| `config` | `Config` *(optional)* | Tuning options such as `count_arg_name` and `max_multiplier` |
+| `variables` | `dict` *(optional)* | Runtime operation variables, used to resolve `$var` arguments |
 
 The library **walks every node** in the parsed query AST and calls the estimator on each field.
 The scores are summed into a single integer — the total complexity of the operation.

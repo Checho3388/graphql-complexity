@@ -95,6 +95,25 @@ class TypeAwareEstimator(ComplexityEstimator):
 
 ---
 
+## Using Variables and `max_multiplier`
+
+Estimators that depend on argument values can override `get_field_complexity_with_variables`,
+which also receives the operation's resolved `variables` and `Config.max_multiplier` (or `None`).
+The default implementation simply calls `get_field_complexity`, so existing estimators keep working.
+
+```python
+class MyEstimator(ComplexityEstimator):
+    def get_field_complexity(self, node, type_info, path) -> int:
+        return 1
+
+    def get_field_complexity_with_variables(
+        self, node, type_info, path, variables, max_multiplier=None
+    ) -> int:
+        ...
+```
+
+---
+
 ## Tips
 
 - Keep `get_field_complexity` **pure and fast** — it is called once per field per query.
