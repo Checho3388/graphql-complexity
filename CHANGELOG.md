@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Dropped support for Python 3.10** (end of life). The minimum supported version is now Python 3.11.
+
+### Added
+
+- Python 3.14 is now tested in CI.
+
 ## [1.2.1] - 2026-12-17
 
 ### Fixed
