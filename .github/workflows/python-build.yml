@@ -14,10 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
         poetry-version: ["1.7.1"]
         os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    # 3.15 is not yet supported by every dependency (e.g. anyio); don't block on it.
+    continue-on-error: ${{ matrix.python-version == '3.15' }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
