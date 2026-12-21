@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 import strawberry
 
 from graphql_complexity.estimators import SimpleEstimator
@@ -7,10 +5,10 @@ from graphql_complexity.estimators.arguments import ArgumentsEstimator
 from graphql_complexity.estimators.directive import DirectivesEstimator
 from graphql_complexity.extensions.strawberry_graphql import build_complexity_extension
 
-
 # ---------------------------------------------------------------------------
 # Schema
 # ---------------------------------------------------------------------------
+
 
 @strawberry.type
 class Tag:
@@ -30,8 +28,8 @@ class Post:
     id: strawberry.ID
     title: str
     body: str
-    tags: List[Tag]
-    comments: List[Comment]
+    tags: list[Tag]
+    comments: list[Comment]
 
 
 @strawberry.type
@@ -39,7 +37,7 @@ class User:
     id: strawberry.ID
     name: str
     email: str
-    posts: List[Post]
+    posts: list[Post]
 
 
 def _make_tag(n: int) -> Tag:
@@ -76,7 +74,7 @@ class Query:
         return _make_user(1)
 
     @strawberry.field()
-    def users(self, limit: Optional[int] = 10) -> List[User]:
+    def users(self, limit: int | None = 10) -> list[User]:
         return [_make_user(i) for i in range(min(limit, 3))]
 
     @strawberry.field()
@@ -84,7 +82,7 @@ class Query:
         return _make_post(1)
 
     @strawberry.field()
-    def posts(self, limit: Optional[int] = 10) -> List[Post]:
+    def posts(self, limit: int | None = 10) -> list[Post]:
         return [_make_post(i) for i in range(min(limit, 3))]
 
 
@@ -247,14 +245,13 @@ schema_directives = strawberry.Schema(
 
 schema_arguments = strawberry.Schema(
     query=Query,
-    extensions=[build_complexity_extension(
-        estimator=ArgumentsEstimator(multipliers=["limit"], default_complexity=1)
-    )],
+    extensions=[build_complexity_extension(estimator=ArgumentsEstimator(multipliers=["limit"], default_complexity=1))],
 )
 
 # ---------------------------------------------------------------------------
 # Benchmarks
 # ---------------------------------------------------------------------------
+
 
 def test_without_extension_simple_query(benchmark):
     benchmark(schema_without_extension.execute_sync, SIMPLE_QUERY)

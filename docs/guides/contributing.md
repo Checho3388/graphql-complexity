@@ -25,11 +25,12 @@ poetry run pytest
 
 ## Code Style
 
-- The project uses **flake8** for linting and **mypy** for type checking.
+- The project uses **ruff** for linting and formatting and **mypy** for type checking.
 - Run linting with:
 
 ```bash
-poetry run flake8 src/
+poetry run ruff check src tests
+poetry run ruff format src tests
 poetry run mypy src/
 ```
 

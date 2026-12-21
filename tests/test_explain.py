@@ -1,15 +1,16 @@
 """Tests for the explain_complexity functionality."""
 
 from graphql import (
-    build_schema,
     FieldNode,
+    build_schema,
 )
+
 from graphql_complexity import (
-    get_complexity,
-    explain_complexity,
     ComplexityEstimator,
     DirectivesEstimator,
     SimpleEstimator,
+    explain_complexity,
+    get_complexity,
 )
 from graphql_complexity.evaluator.explain import ExplanationResult, FieldExplanation
 
@@ -37,16 +38,12 @@ def test_explain_with_simple_estimator():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=10)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=10))
 
     assert isinstance(explanation, ExplanationResult)
     assert explanation.estimator_name == "SimpleEstimator"
     assert explanation.estimator_details["complexity_constant"] == 10
-    assert explanation.total_complexity == get_complexity(
-        query, schema, SimpleEstimator(complexity=10)
-    )
+    assert explanation.total_complexity == get_complexity(query, schema, SimpleEstimator(complexity=10))
     assert len(explanation.field_breakdown) > 0
 
 
@@ -75,15 +72,11 @@ def test_explain_with_directives_estimator():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=DirectivesEstimator(schema=schema_str)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=DirectivesEstimator(schema=schema_str))
 
     assert explanation.estimator_name == "DirectivesEstimator"
     assert "complexity_map" in explanation.estimator_details
-    assert explanation.total_complexity == get_complexity(
-        query, schema, DirectivesEstimator(schema=schema_str)
-    )
+    assert explanation.total_complexity == get_complexity(query, schema, DirectivesEstimator(schema=schema_str))
 
 
 def test_explain_field_breakdown():
@@ -118,9 +111,7 @@ def test_explain_field_breakdown():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=1)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=1))
 
     # Check that we have field explanations
     assert len(explanation.field_breakdown) > 0
@@ -168,17 +159,13 @@ def test_explain_with_fragments():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=2)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=2))
 
     # Should handle fragments
     assert explanation.total_complexity > 0
 
     # Check for fragment in breakdown
-    fragment_fields = [
-        f for f in explanation.field_breakdown if f.node_type == "FragmentSpread"
-    ]
+    fragment_fields = [f for f in explanation.field_breakdown if f.node_type == "FragmentSpread"]
     assert len(fragment_fields) > 0
 
 
@@ -205,9 +192,7 @@ def test_explain_to_dict():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=5)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=5))
 
     result_dict = explanation.to_dict()
 
@@ -256,9 +241,7 @@ def test_explain_str_representation():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=3)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=3))
 
     str_repr = str(explanation)
 
@@ -307,15 +290,11 @@ def test_explain_nested_query():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=1)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=1))
 
     # Should have multiple levels of fields
     assert explanation.total_complexity > 0
-    assert (
-        len(explanation.field_breakdown) >= 6
-    )  # organization, id, teams, id, members, id, name
+    assert len(explanation.field_breakdown) >= 6  # organization, id, teams, id, members, id, name
 
     # Check that paths are correctly formatted
     paths = [f.field_path for f in explanation.field_breakdown]
@@ -351,9 +330,7 @@ def test_explain_list_field_multiplier():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=1)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=1))
 
     # Find list fields
     list_fields = [f for f in explanation.field_breakdown if f.node_type == "ListField"]
@@ -441,9 +418,7 @@ def test_explain_with_custom_estimator():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=CustomEstimator()
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=CustomEstimator())
 
     assert explanation.estimator_name == "CustomEstimator"
     # Should have type in details for custom estimators
@@ -476,14 +451,10 @@ def test_explain_with_skip_directive():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=5)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=5))
 
     # Find skipped fields in the breakdown
-    skipped_fields = [
-        f for f in explanation.field_breakdown if f.node_type == "SkippedField"
-    ]
+    skipped_fields = [f for f in explanation.field_breakdown if f.node_type == "SkippedField"]
 
     assert len(skipped_fields) > 0
 
@@ -520,14 +491,10 @@ def test_explain_with_include_directive():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=5)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=5))
 
     # Find skipped fields
-    skipped_fields = [
-        f for f in explanation.field_breakdown if f.node_type == "SkippedField"
-    ]
+    skipped_fields = [f for f in explanation.field_breakdown if f.node_type == "SkippedField"]
 
     assert len(skipped_fields) > 0
 
@@ -556,9 +523,7 @@ def test_explain_with_typename_meta_field():
         }
     """
 
-    explanation = explain_complexity(
-        query=query, schema=schema, estimator=SimpleEstimator(complexity=5)
-    )
+    explanation = explain_complexity(query=query, schema=schema, estimator=SimpleEstimator(complexity=5))
 
     # Find meta fields
     meta_fields = [f for f in explanation.field_breakdown if f.node_type == "MetaField"]

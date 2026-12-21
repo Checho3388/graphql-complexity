@@ -7,9 +7,7 @@ class SimpleEstimator(ComplexityEstimator):
 
     def __init__(self, complexity: int = 1):
         if complexity < 0:
-            raise ValueError(
-                "'complexity' must be a positive integer (greater or equal than 0)"
-            )
+            raise ValueError("'complexity' must be a positive integer (greater or equal than 0)")
         self.__complexity_constant = complexity
         super().__init__()
 

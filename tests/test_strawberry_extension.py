@@ -1,12 +1,8 @@
-from typing import List
-
 import strawberry
 from graphql import GraphQLError
 
 from graphql_complexity.estimators import SimpleEstimator
-from graphql_complexity.extensions.strawberry_graphql import (
-    build_complexity_extension
-)
+from graphql_complexity.extensions.strawberry_graphql import build_complexity_extension
 
 
 @strawberry.type
@@ -29,7 +25,7 @@ class Query:
         return Obj(a_str="a_str", an_int=3)
 
     @strawberry.field()
-    def an_obj_list(self) -> List[Obj]:
+    def an_obj_list(self) -> list[Obj]:
         return [Obj(a_str="a_str_in_list", an_int=3), Obj(a_str="another_str", an_int=3)]
 
 
@@ -42,9 +38,7 @@ def _execute_with_complexity(query: str, estimator=None):
 
 def _execute_limiting_complexity(query: str, max_complexity: int, estimator=None):
     estimator = estimator or SimpleEstimator()
-    extension = build_complexity_extension(
-        estimator=estimator, max_complexity=max_complexity
-    )
+    extension = build_complexity_extension(estimator=estimator, max_complexity=max_complexity)
     schema = strawberry.Schema(query=Query, extensions=[extension])
 
     return schema.execute_sync(query)
@@ -214,11 +208,7 @@ def test_extension_returns_error_when_complexity_is_bigger_than_the_limit():
 
     result = _execute_limiting_complexity(query, 1)
 
-    assert result.errors == [
-        GraphQLError(
-            "Query is too complex. Max complexity is 1, estimated complexity is 2"
-        )
-    ]
+    assert result.errors == [GraphQLError("Query is too complex. Max complexity is 1, estimated complexity is 2")]
     assert result.data is None
 
 

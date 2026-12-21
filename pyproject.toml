@@ -33,12 +33,26 @@ strawberry-graphql = ["strawberry-graphql"]
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.1,<10"
 mypy = ">=1.8,<3.0"
-black = ">=24.2,<27.0"
 pytest-cov = ">=4.1,<8.0"
-flake8 = "^7.0.0"
+ruff = ">=0.8,<1.0"
 pytest-benchmark = ">=4,<6"
 pytest-codspeed = "^5.1.0"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 127
+target-version = "py311"
+extend-exclude = ["docs/conf.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+# Imports after pytest.importorskip() are intentional.
+"tests/test_ariadne_integration.py" = ["E402"]

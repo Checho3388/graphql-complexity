@@ -44,14 +44,15 @@ poetry install
 # Run tests
 pytest tests/ -v
 
-# Run linting
-flake8 src/
+# Run linting and formatting
+ruff check src tests
+ruff format src tests
 mypy src/
 ```
 
 ### Code Style
 
-- Follow PEP 8
+- Code is linted and formatted with ruff (`ruff check`, `ruff format`)
 - Add type hints
 - Write tests for new features
 - Update documentation

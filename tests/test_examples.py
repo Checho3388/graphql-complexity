@@ -1,10 +1,6 @@
 from graphql import build_schema
 
-from graphql_complexity import (
-    DirectivesEstimator,
-    SimpleEstimator,
-    get_complexity
-)
+from graphql_complexity import DirectivesEstimator, SimpleEstimator, get_complexity
 
 
 def _evaluate_complexity_with_simple_estimator(query: str, schema: str, field_complexity=1):

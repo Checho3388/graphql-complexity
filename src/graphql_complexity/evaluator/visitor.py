@@ -11,9 +11,10 @@ from graphql import (
 )
 
 from graphql_complexity.estimators.base import ComplexityEstimator
+
+from ..config import Config
 from . import nodes
 from .utils import get_node_argument_value
-from ..config import Config
 
 if TYPE_CHECKING:
     from graphql import DirectiveNode, TypeInfo
@@ -32,11 +33,11 @@ class ComplexityVisitor(Visitor):
     """
 
     def __init__(
-            self,
-            estimator: ComplexityEstimator,
-            type_info: TypeInfo,
-            config: Config = None,
-            variables: dict[str, Any] | None = None,
+        self,
+        estimator: ComplexityEstimator,
+        type_info: TypeInfo,
+        config: Config = None,
+        variables: dict[str, Any] | None = None,
     ):
         if not isinstance(estimator, ComplexityEstimator):
             raise ValueError("Estimator must be of type 'ComplexityEstimator'")
@@ -97,12 +98,7 @@ class ComplexityVisitor(Visitor):
 
     def enter_fragment_spread(self, node, *args, **kwargs):
         """Add a lazy fragment to the current complexity list."""
-        self.current_node.add_child(
-            nodes.FragmentSpreadNode(
-                name=node.name.value,
-                fragments_definition=self.fragments
-            )
-        )
+        self.current_node.add_child(nodes.FragmentSpreadNode(name=node.name.value, fragments_definition=self.fragments))
 
 
 def should_include_field(node: DirectiveNode, variables: dict[str, Any]) -> bool:

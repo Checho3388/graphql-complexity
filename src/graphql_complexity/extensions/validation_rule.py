@@ -2,6 +2,7 @@
 
 Works with anything that accepts ``graphql-core`` validation rules, such as
 Ariadne (``validation_rules=[...]``) or a plain ``graphql.validate`` call."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -11,14 +12,13 @@ from graphql import GraphQLError, ValidationRule
 from graphql_complexity import SimpleEstimator, get_complexity
 
 if TYPE_CHECKING:
-    from typing import Type
     from graphql_complexity.estimators import ComplexityEstimator
 
 
 def build_complexity_rule(
     estimator: ComplexityEstimator | None = None,
     max_complexity: int | None = None,
-) -> Type[ValidationRule]:
+) -> type[ValidationRule]:
     """Build a validation rule rejecting operations above ``max_complexity``."""
     _estimator = estimator or SimpleEstimator()
 
@@ -34,8 +34,7 @@ def build_complexity_rule(
             if complexity > max_complexity:
                 self.report_error(
                     GraphQLError(
-                        f"Query is too complex. Max complexity is {max_complexity}, "
-                        f"estimated complexity is {complexity}"
+                        f"Query is too complex. Max complexity is {max_complexity}, estimated complexity is {complexity}"
                     )
                 )
 

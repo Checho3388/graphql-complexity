@@ -10,6 +10,7 @@ from graphql_complexity.evaluator.utils import get_node_argument_value, is_meta_
 
 if TYPE_CHECKING:
     from graphql import FieldNode, TypeInfo
+
     from graphql_complexity.config import Config
 
 logger = logging.getLogger(__name__)
@@ -18,8 +19,8 @@ logger = logging.getLogger(__name__)
 @dataclasses.dataclass(kw_only=True)
 class ComplexityNode:
     name: str
-    parent: 'ComplexityNode' = None
-    children: list['ComplexityNode'] = dataclasses.field(default_factory=list)
+    parent: ComplexityNode = None
+    children: list[ComplexityNode] = dataclasses.field(default_factory=list)
 
     def evaluate(self) -> int:
         raise NotImplementedError
@@ -27,12 +28,12 @@ class ComplexityNode:
     def describe(self, depth=0) -> str:
         """Return a friendly representation of the node and its children complexity."""
         return (
-            f"{chr(9) * depth}{self.name} ({self.__class__.__name__}) = {self.evaluate()}" +
-            f"{chr(10) if self.children else ''}" +
-            '\n'.join(c.describe(depth=depth+1) for c in self.children)
+            f"{chr(9) * depth}{self.name} ({self.__class__.__name__}) = {self.evaluate()}"
+            + f"{chr(10) if self.children else ''}"
+            + "\n".join(c.describe(depth=depth + 1) for c in self.children)
         )
 
-    def add_child(self, node: 'ComplexityNode') -> None:
+    def add_child(self, node: ComplexityNode) -> None:
         """Add a child to the current node."""
         if not isinstance(node, ComplexityNode):
             raise TypeError(f"Children must be ComplexityNode instances, got {type(node)}")
@@ -93,7 +94,6 @@ class SkippedField(ComplexityNode):
 
 
 class MetaField(ComplexityNode):
-
     def evaluate(self) -> int:
         return 0
 

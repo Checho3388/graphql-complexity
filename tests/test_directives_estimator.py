@@ -59,9 +59,7 @@ def test_directive_estimator_accepts_to_set_directive_name():
         }
     """
 
-    complexity = _evaluate_complexity_with_directives_estimator(
-        query, schema, directive_name="cost"
-    )
+    complexity = _evaluate_complexity_with_directives_estimator(query, schema, directive_name="cost")
 
     assert complexity == 5
 
@@ -113,9 +111,7 @@ def test_directive_estimator_accepts_to_set_missing_complexity():
         }
     """
 
-    complexity = _evaluate_complexity_with_directives_estimator(
-        query, schema, missing_complexity=10
-    )
+    complexity = _evaluate_complexity_with_directives_estimator(query, schema, missing_complexity=10)
 
     assert complexity == 14
 

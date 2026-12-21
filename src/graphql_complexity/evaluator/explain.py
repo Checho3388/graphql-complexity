@@ -3,6 +3,7 @@
 This module provides functionality to explain how complexity calculations are performed,
 including which estimator was used and a detailed breakdown of the calculation.
 """
+
 from __future__ import annotations
 
 import dataclasses
@@ -10,13 +11,14 @@ from typing import TYPE_CHECKING, Any
 
 from graphql import TypeInfo, TypeInfoVisitor, parse, visit
 
+from ..estimators.directive import DirectivesEstimator
+from ..estimators.simple import SimpleEstimator
 from . import nodes
 from .visitor import ComplexityVisitor
-from ..estimators.simple import SimpleEstimator
-from ..estimators.directive import DirectivesEstimator
 
 if TYPE_CHECKING:
     from graphql import GraphQLSchema
+
     from ..config import Config
     from ..estimators import ComplexityEstimator
 
@@ -24,6 +26,7 @@ if TYPE_CHECKING:
 @dataclasses.dataclass
 class FieldExplanation:
     """Explanation for a single field's complexity."""
+
     field_path: str
     field_name: str
     node_type: str
@@ -49,6 +52,7 @@ class FieldExplanation:
 @dataclasses.dataclass
 class ExplanationResult:
     """Complete explanation of a complexity calculation."""
+
     total_complexity: int
     estimator_name: str
     estimator_details: dict[str, Any]
@@ -74,15 +78,17 @@ class ExplanationResult:
             for key, value in self.estimator_details.items():
                 lines.append(f"    {key}: {value}")
 
-        lines.extend([
-            "",
-            "Complexity Tree:",
-            "-" * 80,
-            self.tree_representation,
-            "",
-            "Field-by-Field Breakdown:",
-            "-" * 80,
-        ])
+        lines.extend(
+            [
+                "",
+                "Complexity Tree:",
+                "-" * 80,
+                self.tree_representation,
+                "",
+                "Field-by-Field Breakdown:",
+                "-" * 80,
+            ]
+        )
 
         for field_exp in self.field_breakdown:
             lines.append(str(field_exp))
@@ -135,9 +141,7 @@ def _extract_estimator_details(estimator: ComplexityEstimator) -> dict[str, Any]
 
 
 def _extract_field_breakdown(
-    node: nodes.ComplexityNode,
-    path: str = "",
-    breakdown: list[FieldExplanation] | None = None
+    node: nodes.ComplexityNode, path: str = "", breakdown: list[FieldExplanation] | None = None
 ) -> list[FieldExplanation]:
     """Extract field-by-field breakdown from the complexity tree."""
     if breakdown is None:
@@ -219,10 +223,7 @@ def _extract_field_breakdown(
 
 
 def explain_complexity(
-    query: str,
-    schema: GraphQLSchema,
-    estimator: ComplexityEstimator,
-    config: Config = None
+    query: str, schema: GraphQLSchema, estimator: ComplexityEstimator, config: Config = None
 ) -> ExplanationResult:
     """
     Explain how the complexity of a GraphQL query is calculated.

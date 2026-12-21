@@ -22,8 +22,11 @@ def test_tree_describes_simple_query():
 
     tree = _build_complexity_tree(query)
 
-    assert tree.describe() == """root (RootNode) = 1
+    assert (
+        tree.describe()
+        == """root (RootNode) = 1
 \tversion (Field) = 1"""
+    )
 
 
 def test_tree_describes_skipped_fields():
@@ -33,8 +36,11 @@ def test_tree_describes_skipped_fields():
 
     tree = _build_complexity_tree(query)
 
-    assert tree.describe() == """root (RootNode) = 0
+    assert (
+        tree.describe()
+        == """root (RootNode) = 0
 \tversion (SkippedField) = 0"""
+    )
 
 
 def test_tree_describes_lists():
@@ -48,10 +54,13 @@ def test_tree_describes_lists():
 
     tree = _build_complexity_tree(query)
 
-    assert tree.describe() == """root (RootNode) = 3
+    assert (
+        tree.describe()
+        == """root (RootNode) = 3
 \tdroid (Field) = 3
 \t\tfriends (ListField) = 2
 \t\t\tname (Field) = 1"""
+    )
 
 
 def test_describes_fragment_spread():
@@ -64,8 +73,11 @@ def test_describes_fragment_spread():
 
     tree = _build_complexity_tree(query)
 
-    assert tree.describe() == """root (RootNode) = 1
+    assert (
+        tree.describe()
+        == """root (RootNode) = 1
 \tfragmentName (FragmentSpreadNode) = 1"""
+    )
 
 
 def test_describes_complex_query():
@@ -80,11 +92,14 @@ def test_describes_complex_query():
 
     tree = _build_complexity_tree(query)
 
-    assert tree.describe() == """root (RootNode) = 4
+    assert (
+        tree.describe()
+        == """root (RootNode) = 4
 \tdroid (Field) = 4
 \t\tfriends (ListField) = 2
 \t\t\tname (Field) = 1
 \t\tappearsIn (ListField) = 1"""
+    )
 
 
 def test_typename_is_built_as_meta():
@@ -97,16 +112,17 @@ def test_typename_is_built_as_meta():
 
     tree = _build_complexity_tree(query)
 
-    assert tree.describe() == """root (RootNode) = 2
+    assert (
+        tree.describe()
+        == """root (RootNode) = 2
 \tdroid (Field) = 2
 \t\t__typename (MetaField) = 0
 \t\tid (Field) = 1"""
+    )
 
 
 def test_complexity_node_can_not_be_evaluated():
-    node = ComplexityNode(
-        name="root"
-    )
+    node = ComplexityNode(name="root")
 
     with pytest.raises(NotImplementedError):
         node.evaluate()
