@@ -56,3 +56,32 @@ max-complexity = 10
 [tool.ruff.lint.per-file-ignores]
 # Imports after pytest.importorskip() are intentional.
 "tests/test_ariadne_integration.py" = ["E402"]
+
+[tool.semantic_release]
+# Version bumps are derived from Conventional Commits:
+# fix/perf -> patch, feat -> minor, "!" or BREAKING CHANGE footer -> major.
+version_toml = ["pyproject.toml:tool.poetry.version"]
+tag_format = "v{version}"
+commit_message = "chore(release): {version} [skip ci]"
+commit_parser = "conventional"
+allow_zero_version = false
+
+[tool.semantic_release.branches.main]
+match = "main"
+prerelease = false
+
+[tool.semantic_release.changelog]
+mode = "update"
+insertion_flag = "<!-- version list -->"
+exclude_commit_patterns = ['chore\(release\):.*']
+
+[tool.semantic_release.changelog.default_templates]
+changelog_file = "CHANGELOG.md"
+output_format = "md"
+
+[tool.semantic_release.remote]
+type = "github"
+token = { env = "GH_TOKEN" }
+
+[tool.semantic_release.publish]
+upload_to_vcs_release = true
