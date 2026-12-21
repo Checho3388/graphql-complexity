@@ -7,13 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- **Dropped support for Python 3.10** (end of life). The minimum supported version is now Python 3.11.
+## [1.3.0] - 2026-12-21
 
 ### Added
 
+- `PathEstimator`: reads field costs from an external `{"Type.field": cost}` mapping, with `Type.*`, `*.field` and `*.*` wildcards. No schema annotations required.
+- `get_complexity` and `build_complexity_tree` accept a `variables` argument with the operation's runtime variables.
+- `Config.max_multiplier`: optional cap on each argument-based multiplier and on list fan-out. Defaults to `None` (no cap).
+- `ComplexityEstimator.get_field_complexity_with_variables` hook for estimators that need variables. The default implementation calls `get_field_complexity`, so existing custom estimators keep working.
 - Python 3.14 is now tested in CI.
+
+### Changed
+
+- **Complexity scores can change for the same query; re-check any tuned thresholds.**
+  - Lists declared as `NonNull` (e.g. `[User!]!`) are now recognized, so descendant costs multiply by their count.
+  - `ArgumentsEstimator` and list counts resolve variables (including operation variable defaults) and fall back to schema argument defaults when the argument is omitted. An explicit `null` is no longer replaced by a variable default.
+  - List-valued variables count by length, and negative numeric multipliers count as `0`.
+- **Dropped support for Python 3.10** (end of life). The minimum supported version is now Python 3.11.
+- Linting and formatting now use `ruff` (replacing `flake8` and `black`).
 
 ## [1.2.1] - 2026-12-17
 
