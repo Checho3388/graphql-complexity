@@ -1,7 +1,7 @@
 # Estimators
 
 An **estimator** is the strategy that decides how much complexity to assign to each field in a
-GraphQL query. `graphql-complexity` ships with three built-in estimators that cover the most
+GraphQL query. `graphql-complexity` ships with four built-in estimators that cover the most
 common use cases.
 
 ---
@@ -165,10 +165,19 @@ estimator = ArgumentsEstimator(
 
 1. The estimator walks the field's arguments in **query order** and stops at the first name that
    appears in `multipliers`.
-2. If the matching argument value is an **integer**, that integer is used as the multiplier.
-3. If the matching argument value is a **list**, the **length** of the list is used.
-4. If the value is any other type (e.g. a string), or no argument matches, the multiplier is `1`
-   and the field costs `default_complexity`.
+2. Literals and **variables** are resolved first. Pass runtime values with
+   `get_complexity(..., variables={...})`; variable defaults declared in the operation
+   (`query ($n: Int = 6)`) are used when no value is supplied. An explicit `null` is not
+   replaced by the default.
+3. If the value is an **integer**, it is used as the multiplier. Negative values count as `0`.
+4. If the value is a **list**, its **length** is used.
+5. If no matching argument is present, the **schema default** of the first matching argument
+   (e.g. `limit: Int = 8`) is used.
+6. Otherwise (e.g. a string value, or nothing found) the multiplier is `1` and the field costs
+   `default_complexity`.
+
+If `Config.max_multiplier` is set, every multiplier is capped at that value (see
+[Capping multipliers](#capping-multipliers)).
 
 ### Example
 
@@ -209,3 +218,80 @@ complexity = get_complexity(
 )
 print(complexity)  # 1
 ```
+
+### Variables
+
+```python
+estimator = ArgumentsEstimator(multipliers=["limit"])
+
+get_complexity(
+    "query ($n: Int) { books(limit: $n) }",
+    schema,
+    estimator,
+    variables={"n": 7},
+)  # 7
+```
+
+### Capping multipliers
+
+Set `max_multiplier` on `Config` to stop clients from requesting unrealistic sizes. The cap applies
+to argument-based multipliers and to list fan-out. The default, `None`, means no cap.
+
+```python
+from graphql_complexity.config import Config
+
+get_complexity(
+    "{ books(limit: 1000) }",
+    schema,
+    ArgumentsEstimator(multipliers=["limit"]),
+    Config(max_multiplier=25),
+)  # 25
+```
+
+---
+
+## PathEstimator
+
+`PathEstimator` reads field costs from an **external mapping** instead of the schema, so you can
+define (and change) costs without annotating or modifying the GraphQL schema, for example from a
+configuration file.
+
+### Usage
+
+```python
+from graphql_complexity import PathEstimator, get_complexity
+
+estimator = PathEstimator(
+    costs={
+        "Query.users": 5,
+        "User.posts": 10,
+        "Post.expensiveReport": 100,
+        "Post.*": 2,    # every other field of Post
+        "*.id": 0,      # `id` on any type
+    },
+    missing_complexity=1,
+)
+
+get_complexity("{ users { posts { id title } } }", schema, estimator)
+```
+
+### Parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `costs` | `Mapping[str, int]` | — | Cost per `"Type.field"` path. Costs must be non-negative integers |
+| `missing_complexity` | `int` | `1` | Cost of fields that match no entry |
+
+### Matching rules
+
+Paths use the **declared parent type** of the field (for a field selected on an interface, that
+is the interface name). When several entries match, the most specific wins:
+
+1. `Type.field`: exact match
+2. `Type.*`: every field of a type
+3. `*.field`: a field name on any type
+4. `*.*`: any field
+5. `missing_complexity`
+
+Invalid paths (anything other than `Type.field`) and invalid costs raise `ValueError` when the
+estimator is created.

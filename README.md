@@ -59,9 +59,17 @@ if complexity > 10:
 |---|---|
 | `SimpleEstimator` | Assigns a constant cost to every field |
 | `DirectivesEstimator` | Reads cost from `@complexity(value: N)` schema directives |
-| `ArgumentsEstimator` | Multiplies cost by a numeric/list argument (e.g. `limit`, `ids`) |
+| `ArgumentsEstimator` | Multiplies cost by a numeric/list argument (e.g. `limit`, `ids`); supports variables, schema defaults and an optional `Config(max_multiplier=...)` cap |
 | `PathEstimator` | Reads cost from an external `{"Type.field": N}` mapping, with `Type.*` / `*.field` wildcards |
 | Custom | Subclass `ComplexityEstimator` and implement `get_field_complexity` |
+
+```python
+from graphql_complexity import PathEstimator
+
+estimator = PathEstimator({"Query.users": 5, "User.posts": 10, "Post.*": 2, "*.id": 0})
+```
+
+Runtime variables are supported by passing `variables={...}` to `get_complexity`.
 
 See the [estimators docs](https://graphql-complexity.readthedocs.io/en/latest/guides/estimators.html) for full reference and examples.
 
