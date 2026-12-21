@@ -5,7 +5,9 @@ from typing import TYPE_CHECKING, Any
 from graphql import (
     GraphQLIncludeDirective,
     GraphQLSkipDirective,
+    Undefined,
     Visitor,
+    value_from_ast_untyped,
 )
 
 from graphql_complexity.estimators.base import ComplexityEstimator
@@ -40,7 +42,7 @@ class ComplexityVisitor(Visitor):
             raise ValueError("Estimator must be of type 'ComplexityEstimator'")
         self.config = config or Config()
         self.estimator: ComplexityEstimator = estimator
-        self.variables = variables or {}
+        self.variables = dict(variables or {})
         self.type_info = type_info
         self.fragments: dict[str, nodes.ComplexityNode] = {}
         self.root = nodes.RootNode(name="root")
@@ -57,8 +59,8 @@ class ComplexityVisitor(Visitor):
 
     def enter_variable_definition(self, node, key, parent, path, ancestors):
         name = node.variable.name.value
-        if self.variables.get(name) is None and node.default_value is not None:
-            self.variables[name] = node.default_value.value
+        if name not in self.variables and node.default_value is not None:
+            self.variables[name] = value_from_ast_untyped(node.default_value)
 
     def enter_directive(self, node, key, parent, path, ancestors):
         if not should_include_field(node, self.variables):
@@ -68,7 +70,13 @@ class ComplexityVisitor(Visitor):
 
     def enter_field(self, node, key, parent, path, ancestors):
         """Add the complexity of the current field to the current complexity list."""
-        complexity = self.estimator.get_field_complexity(node, self.type_info, path)
+        complexity = self.estimator.get_field_complexity_with_variables(
+            node,
+            self.type_info,
+            path,
+            self.variables,
+            self.config.max_multiplier,
+        )
 
         cn = nodes.build_node(node, self.type_info, complexity, self.variables, self.config)
         self.current_node.add_child(cn)
@@ -101,7 +109,7 @@ def should_include_field(node: DirectiveNode, variables: dict[str, Any]) -> bool
     """Check if a field should be ignored based on the 'skip' and 'include' directives."""
     if node.name.value in (GraphQLIncludeDirective.name, GraphQLSkipDirective.name):
         value = get_node_argument_value(node=node, arg_name="if", variables=variables)
-        if value is None:
+        if value is None or value is Undefined:
             # The value is a variable that is only known at execution time. Be
             # conservative: count the field, otherwise a client could hide cost.
             return True
