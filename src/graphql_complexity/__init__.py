@@ -1,5 +1,5 @@
 from graphql_complexity.evaluator.complexity import get_complexity
-from graphql_complexity.evaluator.explain import explain_complexity, ExplanationResult, FieldExplanation
+from graphql_complexity.evaluator.explain import ExplanationResult, FieldExplanation, explain_complexity
 
 from .estimators import (
     ArgumentsEstimator,

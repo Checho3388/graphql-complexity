@@ -33,6 +33,7 @@ After installation, confirm everything is working by running the following in a 
 
 ```python
 import graphql_complexity
+
 print(graphql_complexity.__version__)
 ```
 

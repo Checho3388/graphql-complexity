@@ -49,12 +49,15 @@ def test_list_variable_is_used_as_list_length_multiplier():
     estimator = ArgumentsEstimator(multipliers=["ids"])
     schema = build_schema("type Query { search(ids: [String!]): String }")
 
-    assert get_complexity(
-        "query ($ids: [String!]) { search(ids: $ids) }",
-        schema,
-        estimator,
-        variables={"ids": ["a", "b", "c"]},
-    ) == 3
+    assert (
+        get_complexity(
+            "query ($ids: [String!]) { search(ids: $ids) }",
+            schema,
+            estimator,
+            variables={"ids": ["a", "b", "c"]},
+        )
+        == 3
+    )
 
 
 def test_variable_with_default_value_is_still_used_by_include_directive():

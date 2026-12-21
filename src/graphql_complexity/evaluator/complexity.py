@@ -9,9 +9,10 @@ from .visitor import ComplexityVisitor
 
 if TYPE_CHECKING:
     from graphql import GraphQLSchema
-    from . import nodes
+
     from ..config import Config
     from ..estimators import ComplexityEstimator
+    from . import nodes
 
 
 @lru_cache(maxsize=256)
@@ -33,11 +34,11 @@ def get_complexity(
 
 
 def build_complexity_tree(
-        query: str | DocumentNode,
-        schema: GraphQLSchema,
-        estimator: ComplexityEstimator,
-        config: Config | None = None,
-        variables: dict[str, Any] | None = None,
+    query: str | DocumentNode,
+    schema: GraphQLSchema,
+    estimator: ComplexityEstimator,
+    config: Config | None = None,
+    variables: dict[str, Any] | None = None,
 ) -> nodes.ComplexityNode:
     """Calculate the complexity of a query using the provided estimator."""
     ast = query if isinstance(query, DocumentNode) else _parse_cached(query)

@@ -1,7 +1,7 @@
 from graphql import Undefined, value_from_ast_untyped
 
-from graphql_complexity.evaluator.utils import get_argument_default
 from graphql_complexity.estimators.base import ComplexityEstimator
+from graphql_complexity.evaluator.utils import get_argument_default
 
 
 class ArgumentsEstimator(ComplexityEstimator):
@@ -27,12 +27,8 @@ class ArgumentsEstimator(ComplexityEstimator):
     def get_field_complexity(self, node, type_info, path) -> int:
         return self.default_complexity * self._get_multiplier(node, type_info, {}, None)
 
-    def get_field_complexity_with_variables(
-        self, node, type_info, path, variables, max_multiplier=None
-    ) -> int:
-        multiplier = self._get_multiplier(
-            node, type_info, variables, max_multiplier
-        )
+    def get_field_complexity_with_variables(self, node, type_info, path, variables, max_multiplier=None) -> int:
+        multiplier = self._get_multiplier(node, type_info, variables, max_multiplier)
         return self.default_complexity * multiplier
 
     def _get_multiplier(self, node, type_info, variables, max_multiplier) -> int:

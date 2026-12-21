@@ -3,6 +3,7 @@
 
 These measure the library's own work (visiting the query and evaluating the
 complexity tree), without query execution or resolver costs."""
+
 import pytest
 from graphql import build_schema, parse, validate
 
@@ -190,9 +191,7 @@ def test_get_complexity(benchmark, estimator_name, query_name):
 @pytest.mark.parametrize("query_name", QUERIES)
 def test_get_complexity_parsed_document(benchmark, query_name):
     document = parse(QUERIES[query_name])
-    result = benchmark(
-        get_complexity, query=document, schema=SCHEMA, estimator=ESTIMATORS["simple"]
-    )
+    result = benchmark(get_complexity, query=document, schema=SCHEMA, estimator=ESTIMATORS["simple"])
     assert result > 0
 
 

@@ -92,9 +92,7 @@ def test_empty_list_argument_results_in_zero_complexity():
 
 
 def test_schema_argument_default_is_used_as_multiplier():
-    schema = build_schema(
-        "type Query { books(limit: Int = 8): String }"
-    )
+    schema = build_schema("type Query { books(limit: Int = 8): String }")
     estimator = ArgumentsEstimator(multipliers=["limit"])
 
     assert get_complexity("query { books }", schema, estimator) == 8
@@ -106,9 +104,7 @@ def test_configured_multiplier_cap_limits_argument_cost():
     estimator = ArgumentsEstimator(multipliers=["limit"])
     config = Config(max_multiplier=25)
 
-    assert get_complexity(
-        "query { books(limit: 1000) }", build_schema(_schema), estimator, config
-    ) == 25
+    assert get_complexity("query { books(limit: 1000) }", build_schema(_schema), estimator, config) == 25
 
 
 def test_configured_multiplier_cap_limits_list_fanout():
@@ -116,9 +112,7 @@ def test_configured_multiplier_cap_limits_list_fanout():
     from graphql_complexity.config import Config
 
     schema = build_schema(
-        "type Query { users(first: Int = 100): [User!]! }"
-        "type User { posts(first: Int = 100): [Post!]! }"
-        "type Post { id: ID }"
+        "type Query { users(first: Int = 100): [User!]! }type User { posts(first: Int = 100): [Post!]! }type Post { id: ID }"
     )
     config = Config(max_multiplier=5)
     query = "query { users { posts { id } } }"
@@ -137,9 +131,7 @@ def test_nested_non_null_lists_multiply_descendant_costs():
     query = "query { users(limit: 2) { posts(limit: 3) { comments(limit: 4) } } }"
     config = Config(count_arg_name="limit")
 
-    assert get_complexity(
-        query, schema, ArgumentsEstimator(multipliers=["limit"]), config
-    ) == 32
+    assert get_complexity(query, schema, ArgumentsEstimator(multipliers=["limit"]), config) == 32
 
 
 def test_negative_numeric_multiplier_is_clamped_to_zero():
@@ -151,6 +143,7 @@ def test_negative_numeric_multiplier_is_clamped_to_zero():
 
 def test_negative_multiplier_cap_is_rejected():
     import pytest
+
     from graphql_complexity.config import Config
 
     with pytest.raises(ValueError, match="max_multiplier"):
@@ -183,9 +176,7 @@ def test_get_argument_default_supports_graphql_core_2_and_3_shapes():
     undefined = SimpleNamespace(default_value=Undefined, default=SimpleNamespace(value=7, literal=None))
     assert get_argument_default(undefined) == 7
     # graphql-core 3.3: ``default`` holding an AST literal
-    literal = SimpleNamespace(
-        default_value=Undefined, default=SimpleNamespace(value=Undefined, literal=parse_value("[1, 2]"))
-    )
+    literal = SimpleNamespace(default_value=Undefined, default=SimpleNamespace(value=Undefined, literal=parse_value("[1, 2]")))
     assert get_argument_default(literal) == [1, 2]
     # no default at all
     assert get_argument_default(SimpleNamespace(default_value=Undefined, default=None)) is Undefined

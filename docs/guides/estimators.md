@@ -266,8 +266,8 @@ estimator = PathEstimator(
         "Query.users": 5,
         "User.posts": 10,
         "Post.expensiveReport": 100,
-        "Post.*": 2,    # every other field of Post
-        "*.id": 0,      # `id` on any type
+        "Post.*": 2,  # every other field of Post
+        "*.id": 0,  # `id` on any type
     },
     missing_complexity=1,
 )

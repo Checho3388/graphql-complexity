@@ -58,9 +58,7 @@ class DirectivesEstimator(ComplexityEstimator):
     ):
         self.__directive_name = directive_name
         self.__missing_complexity = int(missing_complexity)
-        self.__complexity_map = self.collect_from_schema(
-            schema=schema, directive_name=directive_name
-        )
+        self.__complexity_map = self.collect_from_schema(schema=schema, directive_name=directive_name)
         super().__init__()
 
     @staticmethod

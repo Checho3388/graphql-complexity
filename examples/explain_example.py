@@ -57,11 +57,7 @@ query1 = """
     }
 """
 
-explanation1 = explain_complexity(
-    query=query1,
-    schema=schema1,
-    estimator=SimpleEstimator(complexity=5)
-)
+explanation1 = explain_complexity(query=query1, schema=schema1, estimator=SimpleEstimator(complexity=5))
 
 print(explanation1)
 print("\n\n")
@@ -111,11 +107,7 @@ query2 = """
     }
 """
 
-explanation2 = explain_complexity(
-    query=query2,
-    schema=schema2,
-    estimator=DirectivesEstimator(schema=schema2_str)
-)
+explanation2 = explain_complexity(query=query2, schema=schema2, estimator=DirectivesEstimator(schema=schema2_str))
 
 print(explanation2)
 print("\n\n")
@@ -171,11 +163,7 @@ query3 = """
     }
 """
 
-explanation3 = explain_complexity(
-    query=query3,
-    schema=schema3,
-    estimator=SimpleEstimator(complexity=2)
-)
+explanation3 = explain_complexity(query=query3, schema=schema3, estimator=SimpleEstimator(complexity=2))
 
 print(explanation3)
 print("\n\n")
@@ -193,11 +181,7 @@ print(f"Estimator: {data['estimator']['name']}")
 print(f"\nFields analyzed: {len(data['breakdown'])}")
 
 print("\nTop 5 most complex fields:")
-sorted_fields = sorted(
-    data['breakdown'],
-    key=lambda x: x['total_complexity'],
-    reverse=True
-)[:5]
+sorted_fields = sorted(data["breakdown"], key=lambda x: x["total_complexity"], reverse=True)[:5]
 
 for field in sorted_fields:
     print(f"  {field['path']}: {field['total_complexity']} (type: {field['type']})")
