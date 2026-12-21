@@ -109,7 +109,7 @@ See the [integrations docs](https://graphql-complexity.readthedocs.io/en/latest/
 
 Follows [Semantic Versioning](https://semver.org). The public API is what is exported from
 `graphql_complexity` and `graphql_complexity.extensions.*`. Breaking changes only happen in major
-releases and are listed in the [changelog](CHANGELOG.md). Supported: Python 3.10–3.13, `graphql-core` 3.2+.
+releases and are listed in the [changelog](CHANGELOG.md). Supported: Python 3.11–3.14, `graphql-core` 3.2+.
 
 ## Security
 
