@@ -1,3 +1,5 @@
+"""Estimator that reads field costs from an external ``Type.field`` mapping."""
+
 from __future__ import annotations
 
 from typing import Mapping
@@ -23,6 +25,16 @@ class PathEstimator(ComplexityEstimator):
     """
 
     def __init__(self, costs: Mapping[str, int], missing_complexity: int = 1):
+        """Build the estimator.
+
+        Args:
+            costs: Cost per ``"Type.field"`` path; wildcards allowed on either side.
+            missing_complexity: Cost of fields matching no entry.
+
+        Raises:
+            ValueError: If a path is not ``Type.field`` or a cost is not a
+                non-negative integer.
+        """
         self._exact: dict[tuple[str, str], int] = {}
         self._by_type: dict[str, int] = {}
         self._by_field: dict[str, int] = {}
@@ -45,11 +57,13 @@ class PathEstimator(ComplexityEstimator):
 
     @staticmethod
     def _validate_cost(name: str, cost) -> int:
+        """Return ``cost`` if it is a non-negative integer, else raise ``ValueError``."""
         if isinstance(cost, bool) or not isinstance(cost, int) or cost < 0:
             raise ValueError(f"Cost for {name!r} must be a non-negative integer")
         return cost
 
     def get_field_complexity(self, node, type_info, path) -> int:
+        """Return the cost of the field using the most specific matching entry."""
         field_name = node.name.value
         parent = type_info.get_parent_type()
         type_name = get_named_type(parent).name if parent is not None else None
