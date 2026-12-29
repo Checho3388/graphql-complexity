@@ -25,6 +25,7 @@ def build_complexity_extension(
                 query=self.execution_context.graphql_document,
                 schema=self.execution_context.schema._schema,
                 estimator=estimator,
+                variables=self.execution_context.variables,
             )
 
             if max_complexity and self.estimated_complexity > max_complexity:

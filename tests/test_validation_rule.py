@@ -1,6 +1,6 @@
 from graphql import build_schema, parse, validate
 
-from graphql_complexity import SimpleEstimator
+from graphql_complexity import ArgumentsEstimator, SimpleEstimator
 from graphql_complexity.extensions.validation_rule import build_complexity_rule
 
 SCHEMA = build_schema("""
@@ -26,3 +26,13 @@ def test_over_limit_reports_error():
 
 def test_no_limit_never_errors():
     assert _errors("{ a b }", max_complexity=None) == []
+
+
+def test_variables_are_used_to_estimate_complexity():
+    schema = build_schema("type Query { items(limit: Int): [String] }")
+    rule = build_complexity_rule(ArgumentsEstimator(multipliers=["limit"]), max_complexity=10, variables={"n": 100})
+
+    errors = validate(schema, parse("query ($n: Int) { items(limit: $n) }"), [rule])
+
+    assert len(errors) == 1
+    assert "estimated complexity is 100" in errors[0].message

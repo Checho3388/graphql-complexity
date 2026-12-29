@@ -84,6 +84,27 @@ app = GraphQL(schema, validation_rules=[rule])
 
 Over-budget queries are rejected during validation, before any resolver runs.
 
+### Query variables
+
+Validation rules don't receive request variables. If your estimator depends on them (for example
+`ArgumentsEstimator` with `limit: $limit`), build the rule per request:
+
+```python
+from graphql_complexity import ArgumentsEstimator
+
+estimator = ArgumentsEstimator(multipliers=["limit"])
+
+
+def validation_rules(context_value, document, data):
+    return [build_complexity_rule(estimator, max_complexity=100, variables=data.get("variables"))]
+
+
+app = GraphQL(schema, validation_rules=validation_rules)
+```
+
+With plain `graphql.validate`, pass `variables=` the same way. The Strawberry extension
+does this automatically.
+
 ---
 
 ## Graphene
@@ -118,6 +139,7 @@ For Graphene-Django see the middleware example in the next section.
 build_complexity_rule(
     estimator: ComplexityEstimator | None = None,  # defaults to SimpleEstimator()
     max_complexity: int | None = None,
+    variables: dict[str, Any] | None = None,
 ) -> type[ValidationRule]
 ```
 
