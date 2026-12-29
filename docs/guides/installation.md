@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Python 3.8+
+- Python 3.11+
 - `graphql-core` (installed automatically as a dependency)
 
 ## Basic Installation
@@ -32,9 +32,16 @@ poetry install --extras strawberry-graphql
 After installation, confirm everything is working by running the following in a Python shell:
 
 ```python
-import graphql_complexity
+from graphql import build_schema
+from graphql_complexity import SimpleEstimator, get_complexity
 
-print(graphql_complexity.__version__)
+schema = build_schema("type Query { hello: String }")
+complexity = get_complexity(
+    query="{ hello }",
+    schema=schema,
+    estimator=SimpleEstimator(complexity=1),
+)
+print(complexity)
 ```
 
 ## Next Steps

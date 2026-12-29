@@ -78,4 +78,4 @@ if complexity > MAX_COMPLEXITY:
 
 - Learn about the built-in [Estimators](estimators.md)
 - Write your own [Custom Estimator](custom_estimators.md)
-- Integrate with [Strawberry GraphQL](strawberry.md)
+- Integrate with [Strawberry GraphQL](integrations.md)
