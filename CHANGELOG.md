@@ -12,6 +12,19 @@ Do not edit the entries below the marker by hand.
 
 <!-- version list -->
 
+## v1.3.2 (2026-12-29)
+
+### Bug Fixes
+
+- Update PR title action trigger ([#57](https://github.com/Checho3388/graphql-complexity/pull/57),
+  [`a8ca9cf`](https://github.com/Checho3388/graphql-complexity/commit/a8ca9cfe0ce0bec9107bba36a15e47f69d1e3c52))
+
+### Documentation
+
+- Align guides with current code ([#56](https://github.com/Checho3388/graphql-complexity/pull/56),
+  [`a0cd5d9`](https://github.com/Checho3388/graphql-complexity/commit/a0cd5d9798492427bcd318ef8e8ade097893d6d5))
+
+
 ## v1.3.1 (2026-12-29)
 
 ### Bug Fixes
