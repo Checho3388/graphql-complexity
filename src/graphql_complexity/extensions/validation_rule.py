@@ -5,7 +5,7 @@ Ariadne (``validation_rules=[...]``) or a plain ``graphql.validate`` call."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from graphql import GraphQLError, ValidationRule
 
@@ -18,8 +18,13 @@ if TYPE_CHECKING:
 def build_complexity_rule(
     estimator: ComplexityEstimator | None = None,
     max_complexity: int | None = None,
+    variables: dict[str, Any] | None = None,
 ) -> type[ValidationRule]:
-    """Build a validation rule rejecting operations above ``max_complexity``."""
+    """Build a validation rule rejecting operations above ``max_complexity``.
+
+    ``graphql-core`` doesn't expose request variables to validation rules, so pass
+    them as ``variables`` and build a new rule for each request.
+    """
     _estimator = estimator or SimpleEstimator()
 
     class ComplexityRule(ValidationRule):
@@ -30,6 +35,7 @@ def build_complexity_rule(
                 query=node,
                 schema=self.context.schema,
                 estimator=_estimator,
+                variables=variables,
             )
             if complexity > max_complexity:
                 self.report_error(

@@ -1,7 +1,7 @@
 import strawberry
 from graphql import GraphQLError
 
-from graphql_complexity.estimators import SimpleEstimator
+from graphql_complexity.estimators import ArgumentsEstimator, SimpleEstimator
 from graphql_complexity.extensions.strawberry_graphql import build_complexity_extension
 
 
@@ -250,3 +250,19 @@ def test_extension_does_not_resolve_fields_when_limiting():
     schema.execute_sync(query)
 
     assert resolver_calls == 1
+
+
+def test_extension_uses_variables_to_limit_complexity():
+    @strawberry.type
+    class Query:
+        @strawberry.field
+        def items(self, limit: int) -> list[str]:
+            return []
+
+    extension = build_complexity_extension(estimator=ArgumentsEstimator(multipliers=["limit"]), max_complexity=10)
+    schema = strawberry.Schema(query=Query, extensions=[extension])
+
+    result = schema.execute_sync("query ($n: Int!) { items(limit: $n) }", variable_values={"n": 100})
+
+    assert result.errors == [GraphQLError("Query is too complex. Max complexity is 10, estimated complexity is 100")]
+    assert result.data is None
