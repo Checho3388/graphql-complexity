@@ -12,6 +12,21 @@ Do not edit the entries below the marker by hand.
 
 <!-- version list -->
 
+## v1.3.1 (2026-12-29)
+
+### Bug Fixes
+
+- Use query variables when estimating complexity in extensions
+  ([#55](https://github.com/Checho3388/graphql-complexity/pull/55),
+  [`bb5900d`](https://github.com/Checho3388/graphql-complexity/commit/bb5900d47a81a60c302ca8a1b79c22c69b20e581))
+
+### Continuous Integration
+
+- Automate releases with python-semantic-release
+  ([#54](https://github.com/Checho3388/graphql-complexity/pull/54),
+  [`c2f62e8`](https://github.com/Checho3388/graphql-complexity/commit/c2f62e8e0114caf294cbd447cdaba72ded1d188a))
+
+
 ## [1.3.0] - 2026-12-21
 
 ### Added
