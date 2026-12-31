@@ -8,12 +8,14 @@ from strawberry.extensions import SchemaExtension
 from graphql_complexity import get_complexity
 
 if TYPE_CHECKING:
+    from graphql_complexity.config import Config
     from graphql_complexity.estimators import ComplexityEstimator
 
 
 def build_complexity_extension(
     estimator: ComplexityEstimator,
     max_complexity: int | None = None,
+    config: Config | None = None,
 ) -> type[SchemaExtension]:
     class ComplexityExtension(SchemaExtension):
         estimated_complexity: int | None = None
@@ -26,6 +28,7 @@ def build_complexity_extension(
                 schema=self.execution_context.schema._schema,
                 estimator=estimator,
                 variables=self.execution_context.variables,
+                config=config,
             )
 
             if max_complexity and self.estimated_complexity > max_complexity:
