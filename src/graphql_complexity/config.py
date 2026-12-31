@@ -11,6 +11,9 @@ class Config:
     # Upper bound for each argument-based multiplier. None preserves the
     # historical uncapped behavior.
     max_multiplier: int | None = None
+    # Apply a field's size argument to the ``edges``/``nodes`` of the Relay-style
+    # connection it returns. Off by default because it raises costs.
+    connections: bool = False
 
     def __post_init__(self):
         if self.max_multiplier is not None and self.max_multiplier < 0:
