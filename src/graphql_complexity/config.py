@@ -1,9 +1,12 @@
 import dataclasses
+from collections.abc import Sequence
 
 
 @dataclasses.dataclass
 class Config:
-    count_arg_name: str | None = "first"  # ToDo: Improve Unset
+    # Argument(s) giving the size of a list field. With several names, the largest
+    # size found wins. None disables list multipliers.
+    count_arg_name: str | Sequence[str] | None = "first"  # ToDo: Improve Unset
     count_missing_arg_value: int = 1
     # Upper bound for each argument-based multiplier. None preserves the
     # historical uncapped behavior.

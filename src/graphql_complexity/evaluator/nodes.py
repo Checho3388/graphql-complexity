@@ -142,18 +142,7 @@ def build_list_node(
 ) -> ListField:
     """Build a list complexity node from a field node."""
     if config.count_arg_name:
-        try:
-            count = int(
-                get_node_argument_value(
-                    node=node,
-                    arg_name=config.count_arg_name,
-                    variables=variables,
-                    type_info=type_info,
-                )
-            )
-        except (TypeError, ValueError):
-            logger.debug("Missing or invalid value for argument '%s' in node '%s'", config.count_arg_name, node)
-            count = config.count_missing_arg_value
+        count = _list_size(node, type_info, variables, config)
     else:
         count = 1
 
@@ -165,3 +154,20 @@ def build_list_node(
         complexity=complexity,
         count=count,
     )
+
+
+def _list_size(node: FieldNode, type_info: TypeInfo, variables: dict[str, Any], config: Config) -> int:
+    """Return the largest size among the configured arguments of a list field."""
+    names = config.count_arg_name
+    if isinstance(names, str):
+        names = (names,)
+
+    sizes = []
+    for name in names:
+        try:
+            value = get_node_argument_value(node=node, arg_name=name, variables=variables, type_info=type_info)
+            sizes.append(int(value))
+        except (TypeError, ValueError):
+            logger.debug("Missing or invalid value for argument '%s' in node '%s'", name, node)
+
+    return max(sizes, default=config.count_missing_arg_value)

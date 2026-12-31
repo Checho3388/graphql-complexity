@@ -12,6 +12,7 @@ from graphql import GraphQLError, ValidationRule
 from graphql_complexity import SimpleEstimator, get_complexity
 
 if TYPE_CHECKING:
+    from graphql_complexity.config import Config
     from graphql_complexity.estimators import ComplexityEstimator
 
 
@@ -19,6 +20,7 @@ def build_complexity_rule(
     estimator: ComplexityEstimator | None = None,
     max_complexity: int | None = None,
     variables: dict[str, Any] | None = None,
+    config: Config | None = None,
 ) -> type[ValidationRule]:
     """Build a validation rule rejecting operations above ``max_complexity``.
 
@@ -37,6 +39,7 @@ def build_complexity_rule(
                     schema=self.context.schema,
                     estimator=_estimator,
                     variables=variables,
+                    config=config,
                 )
             except GraphQLError as error:
                 self.report_error(error)

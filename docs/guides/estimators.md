@@ -248,6 +248,25 @@ get_complexity(
 )  # 25
 ```
 
+### List size arguments
+
+A list field's children are multiplied by the size the client asks for. By default only `first` is
+read. Set `count_arg_name` to other names if your schema uses them. When a field has several, the
+largest size wins (including schema defaults), so a small value can't hide a big one.
+
+```python
+config = Config(count_arg_name=["first", "last", "limit"])
+
+get_complexity(query, schema, estimator, config)
+
+# The framework integrations accept the same config.
+build_complexity_rule(estimator, max_complexity=100, config=config)
+build_complexity_extension(estimator, max_complexity=100, config=config)
+```
+
+This applies to fields that return a list. It does not yet size Relay-style connections, where the
+list sits under `edges` or `nodes`.
+
 ---
 
 ## PathEstimator
