@@ -12,6 +12,14 @@ Do not edit the entries below the marker by hand.
 
 <!-- version list -->
 
+## v1.5.0 (2026-12-31)
+
+### Features
+
+- Size Relay-style connections ([#64](https://github.com/Checho3388/graphql-complexity/pull/64),
+  [`7e7f251`](https://github.com/Checho3388/graphql-complexity/commit/7e7f25170806a47f1199fe7c69af2501e0e0c041))
+
+
 ## v1.4.0 (2026-12-31)
 
 ### Features
