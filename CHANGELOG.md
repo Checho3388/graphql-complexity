@@ -12,6 +12,15 @@ Do not edit the entries below the marker by hand.
 
 <!-- version list -->
 
+## v1.3.3 (2026-12-31)
+
+### Bug Fixes
+
+- Make strawberry-graphql an optional dependency
+  ([#58](https://github.com/Checho3388/graphql-complexity/pull/58),
+  [`eea2962`](https://github.com/Checho3388/graphql-complexity/commit/eea29625e2ee874257312fd43e7cb5c63b9d6062))
+
+
 ## v1.3.2 (2026-12-29)
 
 ### Bug Fixes
