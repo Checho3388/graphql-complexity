@@ -12,6 +12,15 @@ Do not edit the entries below the marker by hand.
 
 <!-- version list -->
 
+## v1.3.5 (2026-12-31)
+
+### Bug Fixes
+
+- Count parent fields of skipped fragments
+  ([#62](https://github.com/Checho3388/graphql-complexity/pull/62),
+  [`b9d72bd`](https://github.com/Checho3388/graphql-complexity/commit/b9d72bde7e460890832598d600c742ff5c3c736b))
+
+
 ## v1.3.4 (2026-12-31)
 
 ### Bug Fixes
