@@ -9,12 +9,10 @@ from __future__ import annotations
 import dataclasses
 from typing import TYPE_CHECKING, Any
 
-from graphql import TypeInfo, TypeInfoVisitor, parse, visit
-
 from ..estimators.directive import DirectivesEstimator
 from ..estimators.simple import SimpleEstimator
 from . import nodes
-from .visitor import ComplexityVisitor
+from .complexity import build_complexity_tree
 
 if TYPE_CHECKING:
     from graphql import GraphQLSchema
@@ -279,11 +277,7 @@ def explain_complexity(
         >>> print(f"Estimator: {explanation.estimator_name}")
     """
     # Build the complexity tree
-    ast = parse(query)
-    type_info = TypeInfo(schema)
-    visitor = ComplexityVisitor(estimator=estimator, type_info=type_info, config=config)
-    visit(ast, TypeInfoVisitor(type_info, visitor))
-    tree = visitor.complexity_tree
+    tree = build_complexity_tree(query, schema, estimator, config)
 
     # Extract estimator information
     estimator_name = type(estimator).__name__
