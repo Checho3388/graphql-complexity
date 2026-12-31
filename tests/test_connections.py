@@ -116,3 +116,23 @@ def test_explain_matches_cost():
 def test_size_with_skipped_fragments_and_several_operations(query, expected):
     assert cost(query) == expected
     assert explain_complexity(query, SCHEMA, SimpleEstimator(1), ON).total_complexity == expected
+
+
+def test_disabling_size_arguments_also_disables_connection_sizing():
+    config = Config(connections=True, count_arg_name=None)
+
+    assert cost("{ users(first: 50) { nodes { id } } }", config) == 3
+
+
+def test_connections_use_every_configured_size_argument():
+    schema = build_schema(
+        """
+        type User { id: ID }
+        type UserConnection { nodes: [User] }
+        type Query { users(first: Int, last: Int): UserConnection }
+        """
+    )
+    config = Config(connections=True, count_arg_name=["first", "last"])
+
+    assert get_complexity("{ users(last: 50) { nodes { id } } }", schema, SimpleEstimator(1), config) == 52
+    assert get_complexity("{ users(first: 1, last: 50) { nodes { id } } }", schema, SimpleEstimator(1), config) == 52

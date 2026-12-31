@@ -194,3 +194,10 @@ def test_missing_field_definition_falls_back_to_default_multiplier():
             return None
 
     assert ArgumentsEstimator(multipliers=["limit"]).get_field_complexity(field, _Info(), []) == 1
+
+
+def test_null_schema_default_falls_through_to_the_next_multiplier():
+    schema = build_schema("type Query { books(ids: [ID!] = null, limit: Int = 20): String }")
+    estimator = ArgumentsEstimator(multipliers=["ids", "limit"])
+
+    assert get_complexity("{ books }", schema, estimator) == 20
