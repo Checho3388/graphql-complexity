@@ -87,3 +87,32 @@ def test_explain_matches_cost():
     assert by_path["users.edges"].multiplier == 10
     assert by_path["users.edges"].total_complexity == 21
     assert "edges (ConnectionList) = 21" in result.tree_representation
+
+
+@pytest.mark.parametrize(
+    "query, expected",
+    [
+        ("{ users(first: 50) { ... @skip(if: true) { total } nodes { id } } }", 52),
+        ("{ users(first: 50) { ...F @skip(if: true) nodes { id } } } fragment F on UserConnection { total }", 52),
+        # A shared fragment is sized by each operation's own default.
+        (
+            "query A($n: Int = 1) { users(first: $n) { ...F } } query B($n: Int = 50) { users(first: $n) { ...F } } "
+            "fragment F on UserConnection { nodes { id } }",
+            3 + 52,
+        ),
+        # A's default must not skip B's nodes.
+        (
+            "query A($s: Boolean = true) { everyone @skip(if: $s) { total } } "
+            "query B($s: Boolean = false) { users(first: 50) { nodes @skip(if: $s) { id } } }",
+            52,
+        ),
+        (
+            "query A($s: Boolean = true) { everyone @skip(if: $s) { total } } "
+            "query B($s: Boolean = false) { users { nodes @skip(if: $s) { id } } }",
+            3,
+        ),
+    ],
+)
+def test_size_with_skipped_fragments_and_several_operations(query, expected):
+    assert cost(query) == expected
+    assert explain_complexity(query, SCHEMA, SimpleEstimator(1), ON).total_complexity == expected
