@@ -12,6 +12,24 @@ Do not edit the entries below the marker by hand.
 
 <!-- version list -->
 
+## v1.3.6 (2026-12-31)
+
+### Bug Fixes
+
+- Apply variable defaults per operation
+  ([#63](https://github.com/Checho3388/graphql-complexity/pull/63),
+  [`6b97aaa`](https://github.com/Checho3388/graphql-complexity/commit/6b97aaa9066291e344ebab9be5aba827bc0c8e3d))
+
+
+## v1.3.5 (2026-12-31)
+
+### Bug Fixes
+
+- Count parent fields of skipped fragments
+  ([#62](https://github.com/Checho3388/graphql-complexity/pull/62),
+  [`b9d72bd`](https://github.com/Checho3388/graphql-complexity/commit/b9d72bde7e460890832598d600c742ff5c3c736b))
+
+
 ## v1.3.4 (2026-12-31)
 
 ### Bug Fixes
