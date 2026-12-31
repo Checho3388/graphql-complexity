@@ -3,11 +3,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from graphql import (
+    SKIP,
     GraphQLIncludeDirective,
     GraphQLSkipDirective,
     Undefined,
     Visitor,
-    value_from_ast_untyped,
 )
 
 from graphql_complexity.estimators.base import ComplexityEstimator
@@ -17,7 +17,9 @@ from . import nodes
 from .utils import get_node_argument_value
 
 if TYPE_CHECKING:
-    from graphql import DirectiveNode, TypeInfo
+    from collections.abc import Iterable
+
+    from graphql import DirectiveNode, OperationDefinitionNode, TypeInfo
 
 
 class ComplexityVisitor(Visitor):
@@ -38,12 +40,14 @@ class ComplexityVisitor(Visitor):
         type_info: TypeInfo,
         config: Config = None,
         variables: dict[str, Any] | None = None,
+        operations: Iterable[OperationDefinitionNode] | None = None,
     ):
         if not isinstance(estimator, ComplexityEstimator):
             raise ValueError("Estimator must be of type 'ComplexityEstimator'")
         self.config = config or Config()
         self.estimator: ComplexityEstimator = estimator
         self.variables = dict(variables or {})
+        self._operation_ids = None if operations is None else {id(operation) for operation in operations}
         self.type_info = type_info
         self.fragments: dict[str, nodes.ComplexityNode] = {}
         self.root = nodes.RootNode(name="root")
@@ -58,16 +62,9 @@ class ComplexityVisitor(Visitor):
         represented as Node children. Each node is evaluated returning the complexity."""
         return self.root
 
-    def enter_variable_definition(self, node, key, parent, path, ancestors):
-        name = node.variable.name.value
-        if name not in self.variables and node.default_value is not None:
-            self.variables[name] = value_from_ast_untyped(node.default_value)
-
-    def enter_directive(self, node, key, parent, path, ancestors):
-        if not should_include_field(node, self.variables):
-            # Pop the last node added (parent) and ignore the next fields until the
-            # parent field is left.
-            self.current_node = nodes.SkippedField.wrap(self.current_node)
+    def enter_operation_definition(self, node, *args, **kwargs):
+        """Visit only the requested operations, if any were given."""
+        return SKIP if self._operation_ids is not None and id(node) not in self._operation_ids else None
 
     def enter_field(self, node, key, parent, path, ancestors):
         """Add the complexity of the current field to the current complexity list."""
@@ -82,6 +79,9 @@ class ComplexityVisitor(Visitor):
         cn = nodes.build_node(node, self.type_info, complexity, self.variables, self.config)
         self.current_node.add_child(cn)
         self.current_node = cn
+        if self._is_skipped(node):
+            # Children are still visited, but the wrapper makes them free.
+            self.current_node = nodes.SkippedField.wrap(cn)
 
     def leave_field(self, node, key, parent, path, ancestors):
         self.current_node = self.current_node.parent
@@ -96,9 +96,19 @@ class ComplexityVisitor(Visitor):
         self.fragments[node.name.value] = self.current_node
         self.current_node = self._previous_current_node
 
+    def enter_inline_fragment(self, node, *args, **kwargs):
+        """Leave out a skipped inline fragment, without affecting its parent."""
+        return SKIP if self._is_skipped(node) else None
+
     def enter_fragment_spread(self, node, *args, **kwargs):
         """Add a lazy fragment to the current complexity list."""
+        if self._is_skipped(node):
+            return
         self.current_node.add_child(nodes.FragmentSpreadNode(name=node.name.value, fragments_definition=self.fragments))
+
+    def _is_skipped(self, node) -> bool:
+        """Return True if a ``@skip`` or ``@include`` on this selection excludes it."""
+        return not all(should_include_field(directive, self.variables) for directive in node.directives or ())
 
 
 def should_include_field(node: DirectiveNode, variables: dict[str, Any]) -> bool:
