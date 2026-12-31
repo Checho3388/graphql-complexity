@@ -142,3 +142,85 @@ def test_directive_estimator_should_accept_field_with_directive_is_part_of_an_ob
     complexity = _evaluate_complexity_with_directives_estimator(query, schema)
 
     assert complexity == 123
+
+
+def test_same_field_name_on_different_types_keeps_each_cost():
+    schema = """directive @complexity(value: Int!) on FIELD_DEFINITION
+
+    type Query {
+      a: A @complexity(value: 0)
+      b: B @complexity(value: 0)
+    }
+
+    type A {
+      id: ID @complexity(value: 50)
+    }
+
+    type B {
+      id: ID @complexity(value: 3)
+    }
+    """
+
+    assert _evaluate_complexity_with_directives_estimator("{ a { id } }", schema) == 50
+    assert _evaluate_complexity_with_directives_estimator("{ b { id } }", schema) == 3
+
+
+def test_directives_on_interfaces_and_type_extensions_are_read():
+    schema = """directive @complexity(value: Int!) on FIELD_DEFINITION
+
+    interface Node {
+      id: ID @complexity(value: 7)
+    }
+
+    type Query {
+      node: Node @complexity(value: 0)
+    }
+
+    extend type Query {
+      extra: String @complexity(value: 4)
+    }
+    """
+
+    assert _evaluate_complexity_with_directives_estimator("{ node { id } extra }", schema) == 11
+
+
+def test_interface_cost_applies_to_implementations_without_their_own():
+    schema = """directive @complexity(value: Int!) on FIELD_DEFINITION
+
+    interface Node {
+      id: ID @complexity(value: 7)
+    }
+
+    type User implements Node {
+      id: ID
+    }
+
+    type Query {
+      user: User @complexity(value: 0)
+    }
+    """
+
+    assert _evaluate_complexity_with_directives_estimator("{ user { id } }", schema) == 7
+
+
+def test_unannotated_interface_field_uses_most_expensive_implementation():
+    schema = """directive @complexity(value: Int!) on FIELD_DEFINITION
+
+    interface Node {
+      id: ID
+    }
+
+    type User implements Node {
+      id: ID @complexity(value: 5)
+    }
+
+    type Post implements Node {
+      id: ID @complexity(value: 9)
+    }
+
+    type Query {
+      node: Node @complexity(value: 0)
+    }
+    """
+
+    assert _evaluate_complexity_with_directives_estimator("{ node { id } }", schema) == 9

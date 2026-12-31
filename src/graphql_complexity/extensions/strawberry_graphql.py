@@ -16,7 +16,7 @@ def build_complexity_extension(
     max_complexity: int | None = None,
 ) -> type[SchemaExtension]:
     class ComplexityExtension(SchemaExtension):
-        estimated_complexity: int
+        estimated_complexity: int | None = None
 
         def on_validate(
             self,
@@ -36,6 +36,8 @@ def build_complexity_extension(
                 raise error
 
         def get_results(self):
+            if self.estimated_complexity is None:
+                return {}
             return {"complexity": {"value": self.estimated_complexity}}
 
     return ComplexityExtension
