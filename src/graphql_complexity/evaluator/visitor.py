@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from graphql import (
+    SKIP,
     GraphQLIncludeDirective,
     GraphQLSkipDirective,
     Undefined,
@@ -63,12 +64,6 @@ class ComplexityVisitor(Visitor):
         if name not in self.variables and node.default_value is not None:
             self.variables[name] = value_from_ast_untyped(node.default_value)
 
-    def enter_directive(self, node, key, parent, path, ancestors):
-        if not should_include_field(node, self.variables):
-            # Pop the last node added (parent) and ignore the next fields until the
-            # parent field is left.
-            self.current_node = nodes.SkippedField.wrap(self.current_node)
-
     def enter_field(self, node, key, parent, path, ancestors):
         """Add the complexity of the current field to the current complexity list."""
         complexity = self.estimator.get_field_complexity_with_variables(
@@ -82,6 +77,9 @@ class ComplexityVisitor(Visitor):
         cn = nodes.build_node(node, self.type_info, complexity, self.variables, self.config)
         self.current_node.add_child(cn)
         self.current_node = cn
+        if self._is_skipped(node):
+            # Children are still visited, but the wrapper makes them free.
+            self.current_node = nodes.SkippedField.wrap(cn)
 
     def leave_field(self, node, key, parent, path, ancestors):
         self.current_node = self.current_node.parent
@@ -96,9 +94,19 @@ class ComplexityVisitor(Visitor):
         self.fragments[node.name.value] = self.current_node
         self.current_node = self._previous_current_node
 
+    def enter_inline_fragment(self, node, *args, **kwargs):
+        """Leave out a skipped inline fragment, without affecting its parent."""
+        return SKIP if self._is_skipped(node) else None
+
     def enter_fragment_spread(self, node, *args, **kwargs):
         """Add a lazy fragment to the current complexity list."""
+        if self._is_skipped(node):
+            return
         self.current_node.add_child(nodes.FragmentSpreadNode(name=node.name.value, fragments_definition=self.fragments))
+
+    def _is_skipped(self, node) -> bool:
+        """Return True if a ``@skip`` or ``@include`` on this selection excludes it."""
+        return not all(should_include_field(directive, self.variables) for directive in node.directives or ())
 
 
 def should_include_field(node: DirectiveNode, variables: dict[str, Any]) -> bool:
