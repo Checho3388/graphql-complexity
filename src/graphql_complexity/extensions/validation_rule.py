@@ -31,12 +31,16 @@ def build_complexity_rule(
         def enter_document(self, node, *_args):
             if max_complexity is None:
                 return
-            complexity = get_complexity(
-                query=node,
-                schema=self.context.schema,
-                estimator=_estimator,
-                variables=variables,
-            )
+            try:
+                complexity = get_complexity(
+                    query=node,
+                    schema=self.context.schema,
+                    estimator=_estimator,
+                    variables=variables,
+                )
+            except GraphQLError as error:
+                self.report_error(error)
+                return
             if complexity > max_complexity:
                 self.report_error(
                     GraphQLError(

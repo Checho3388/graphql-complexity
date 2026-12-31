@@ -4,7 +4,7 @@ import dataclasses
 import logging
 from typing import TYPE_CHECKING, Any
 
-from graphql import GraphQLList, GraphQLNonNull
+from graphql import GraphQLError, GraphQLList, GraphQLNonNull
 
 from graphql_complexity.evaluator.utils import get_node_argument_value, is_meta_type
 
@@ -41,7 +41,11 @@ class ComplexityNode:
         node.parent = self
 
 
+@dataclasses.dataclass(kw_only=True)
 class RootNode(ComplexityNode):
+    # Set for fragment definitions once evaluated, so repeated spreads don't recompute it.
+    cached_cost: int | None = dataclasses.field(default=None, repr=False)
+
     def evaluate(self) -> int:
         return sum(child.evaluate() for child in self.children)
 
@@ -49,12 +53,22 @@ class RootNode(ComplexityNode):
 @dataclasses.dataclass
 class FragmentSpreadNode(ComplexityNode):
     fragments_definition: dict
+    _evaluating: bool = dataclasses.field(default=False, repr=False)
 
     def evaluate(self):
         fragment = self.fragments_definition.get(self.name)
         if not fragment:
             return 0
-        return fragment.evaluate()
+        if fragment.cached_cost is not None:
+            return fragment.cached_cost
+        if self._evaluating:
+            raise GraphQLError(f"Fragment cycle detected at '{self.name}'")
+        self._evaluating = True
+        try:
+            fragment.cached_cost = fragment.evaluate()
+            return fragment.cached_cost
+        finally:
+            self._evaluating = False
 
 
 @dataclasses.dataclass
