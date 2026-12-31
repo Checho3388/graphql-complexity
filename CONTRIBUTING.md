@@ -21,6 +21,13 @@ Have an idea? [Open an issue](https://github.com/Checho3388/graphql-complexity/i
 - Your proposed solution
 - Any alternatives you’ve considered
 
+### Specs
+
+What the library must do is written in `openspec/specs/`. If your change affects behavior, start with a
+proposal that describes it as requirements and scenarios, and link each scenario to a test with
+`@pytest.mark.spec("<spec>: <scenario>")`. CI fails if a scenario has no passing test. See
+[AGENTS.md](AGENTS.md) for the workflow.
+
 ### Pull Requests
 
 1. Fork the repository

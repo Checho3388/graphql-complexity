@@ -28,10 +28,18 @@ def cost(query, config=ON, **kwargs):
 @pytest.mark.parametrize(
     "query, expected",
     [
-        ("{ users(first: 10) { edges { node { id name } } } }", 32),
+        pytest.param(
+            "{ users(first: 10) { edges { node { id name } } } }",
+            32,
+            marks=pytest.mark.spec("cost-calculation: Edges are multiplied"),
+        ),
         ("{ users(first: 10) { nodes { id } } }", 12),
         # Only the list is multiplied.
-        ("{ users(first: 10) { pageInfo { hasNextPage } total nodes { id } } }", 15),
+        pytest.param(
+            "{ users(first: 10) { pageInfo { hasNextPage } total nodes { id } } }",
+            15,
+            marks=pytest.mark.spec("cost-calculation: Other connection fields are not multiplied"),
+        ),
         ("{ capped { nodes { id } } }", 22),
         # No size given, or none accepted: count_missing_arg_value.
         ("{ users { nodes { id } } }", 3),
@@ -50,6 +58,7 @@ def test_size_from_variable():
     assert cost("query($n: Int) { users(first: $n) { nodes { id } } }", variables={"n": 7}) == 9
 
 
+@pytest.mark.spec("cost-calculation: Connections off by default")
 def test_connections_are_off_by_default():
     assert cost("{ users(first: 1000) { nodes { id } } }", Config()) == 3
 
@@ -62,6 +71,7 @@ def test_max_multiplier_applies():
     "selection",
     ["... on UserConnection { nodes { id } }", "...F"],
 )
+@pytest.mark.spec("cost-calculation: Connection list inside a fragment")
 def test_size_reaches_fragments(selection):
     query = f"{{ users(first: 10) {{ {selection} }} }}"
     if "...F" == selection:

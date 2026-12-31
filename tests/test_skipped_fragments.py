@@ -12,13 +12,23 @@ F = " fragment F on A { x }"
 @pytest.mark.parametrize(
     "query, expected",
     [
-        ("{ a { ...F @skip(if: true) y z } }" + F, 3),
+        pytest.param(
+            "{ a { ...F @skip(if: true) y z } }" + F, 3, marks=pytest.mark.spec("cost-calculation: Skipped named fragment")
+        ),
         ("{ a { ...F @include(if: false) y z } }" + F, 3),
-        ("{ a { ... on A @skip(if: true) { x } y z } }", 3),
+        pytest.param(
+            "{ a { ... on A @skip(if: true) { x } y z } }",
+            3,
+            marks=pytest.mark.spec("cost-calculation: Skipped inline fragment"),
+        ),
         ("{ a { y z ... @include(if: false) { x } } }", 3),
         ("{ a { ... @skip(if: true) { x ... { y } } z } }", 2),
         # Skipped at the top level.
-        ("{ ... @skip(if: true) { a { x } } a { y z } }", 3),
+        pytest.param(
+            "{ ... @skip(if: true) { a { x } } a { y z } }",
+            3,
+            marks=pytest.mark.spec("cost-calculation: Skipped fragment at the top level"),
+        ),
         ("{ ...G @skip(if: true) a { y z } } fragment G on Query { a { x } }", 3),
         # Inside a fragment definition.
         ("{ ...G } fragment G on Query { a { ... @skip(if: true) { x } y } }", 2),
@@ -28,7 +38,7 @@ F = " fragment F on A { x }"
         # Either directive is enough to skip.
         ("{ a { ... @include(if: true) @skip(if: true) { x } y } }", 2),
         # Fields keep working.
-        ("{ a { x @skip(if: true) y z } }", 3),
+        pytest.param("{ a { x @skip(if: true) y z } }", 3, marks=pytest.mark.spec("cost-calculation: Skipped field")),
         ("{ a @skip(if: true) { x y z } }", 0),
         ("{ a { x @include(if: true) @skip(if: true) y } }", 2),
         ("{ a { x @skip(if: true) @include(if: false) y } }", 2),

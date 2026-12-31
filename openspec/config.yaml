@@ -1,0 +1,32 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  The maintainer reviews specs and scenarios instead of code, so they must be enough to judge a change.
+  Merging to main publishes to PyPI automatically. There is no later checkpoint.
+  Users set limits against computed costs. Any change to the cost of an existing query is a behavior change.
+  Clients are untrusted: consider how a crafted query could lower its cost or make estimation slow.
+
+rules:
+  proposal:
+    - State whether the cost of any existing query changes, with a before and after example.
+    - State what is out of scope.
+    - List separately any change to dependencies, CI, release files or the public API. These need the maintainer's explicit approval.
+  specs:
+    - Use a concrete query and an exact cost or error in every scenario, so it can be checked without reading code.
+    - Every bug fix adds a scenario that fails before the fix.
+    - Include a scenario for how a client could abuse the change, if there is one.
+    - Keep scenario names unique within a spec. Tests refer to them by name.
+  tasks:
+    - For each scenario, first write a test marked `@pytest.mark.spec("<spec>: <scenario>")` and see it fail.
+    - Break the implementation on purpose and confirm that the linked tests fail.
+    - Finish with the full test suite using `--check-specs`, then ruff.
+
+operations:
+  apply:
+    guidance:
+      - Do not start until the maintainer has approved the scenarios.
+      - If a scenario turns out to be wrong or incomplete, stop and ask. Do not adjust it to match the code.
+  archive:
+    guidance:
+      - Archive in the same pull request as the implementation, before it is merged.
