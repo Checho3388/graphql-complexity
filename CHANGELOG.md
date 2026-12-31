@@ -12,6 +12,15 @@ Do not edit the entries below the marker by hand.
 
 <!-- version list -->
 
+## v1.3.4 (2026-12-31)
+
+### Bug Fixes
+
+- Key directive costs by type and handle fragment cycles and reuse
+  ([#60](https://github.com/Checho3388/graphql-complexity/pull/60),
+  [`c886781`](https://github.com/Checho3388/graphql-complexity/commit/c886781473d8eb76a2585a9e3d44905b9453a30c))
+
+
 ## v1.3.3 (2026-12-31)
 
 ### Bug Fixes
