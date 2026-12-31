@@ -139,7 +139,10 @@ def _extract_estimator_details(estimator: ComplexityEstimator) -> dict[str, Any]
 
 
 def _extract_field_breakdown(
-    node: nodes.ComplexityNode, path: str = "", breakdown: list[FieldExplanation] | None = None
+    node: nodes.ComplexityNode,
+    path: str = "",
+    breakdown: list[FieldExplanation] | None = None,
+    size: int | None = None,
 ) -> list[FieldExplanation]:
     """Extract field-by-field breakdown from the complexity tree."""
     if breakdown is None:
@@ -153,10 +156,10 @@ def _extract_field_breakdown(
 
     # Calculate complexities
     if isinstance(node, (nodes.Field, nodes.ListField)):
-        children_complexity = sum(child.evaluate() for child in node.children)
+        children_complexity = sum(child.evaluate(node.child_size(size)) for child in node.children)
 
         if isinstance(node, nodes.ListField):
-            multiplier = node.count
+            multiplier = node.multiplier(size)
             total_complexity = node.complexity + multiplier * children_complexity
             field_explanation = FieldExplanation(
                 field_path=current_path,
@@ -215,7 +218,7 @@ def _extract_field_breakdown(
 
     # Recursively process children
     for child in node.children:
-        _extract_field_breakdown(child, current_path, breakdown)
+        _extract_field_breakdown(child, current_path, breakdown, node.child_size(size))
 
     return breakdown
 

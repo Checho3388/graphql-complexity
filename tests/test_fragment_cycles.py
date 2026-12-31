@@ -57,7 +57,7 @@ def test_each_fragment_is_calculated_once(calculate, monkeypatch):
     query += f" fragment F{levels} on Query {{ a }}"
     calls = []
     original = Field.evaluate
-    monkeypatch.setattr(Field, "evaluate", lambda node: calls.append(node) or original(node))
+    monkeypatch.setattr(Field, "evaluate", lambda node, *args: calls.append(node) or original(node, *args))
 
     result = calculate(query, SCHEMA, SimpleEstimator(1))
 

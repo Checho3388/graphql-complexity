@@ -224,3 +224,14 @@ def test_unannotated_interface_field_uses_most_expensive_implementation():
     """
 
     assert _evaluate_complexity_with_directives_estimator("{ node { id } }", schema) == 9
+
+
+def test_cost_is_read_when_the_field_has_other_directives():
+    schema = """directive @complexity(value: Int!) on FIELD_DEFINITION
+
+    type Query {
+      old: String @deprecated(reason: "Use new") @complexity(value: 8)
+    }
+    """
+
+    assert _evaluate_complexity_with_directives_estimator("{ old }", schema) == 8

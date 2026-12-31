@@ -264,8 +264,26 @@ build_complexity_rule(estimator, max_complexity=100, config=config)
 build_complexity_extension(estimator, max_complexity=100, config=config)
 ```
 
-This applies to fields that return a list. It does not yet size Relay-style connections, where the
-list sits under `edges` or `nodes`.
+This applies to fields that return a list.
+
+### Relay-style connections
+
+In a connection, the size argument is on one field and the list is under it, in `edges` or `nodes`.
+Set `connections=True` to carry the size down:
+
+```python
+config = Config(connections=True)
+
+get_complexity(
+    "{ users(first: 10) { edges { node { id name } } } }",
+    schema,
+    SimpleEstimator(1),
+    config,
+)  # 32, instead of 5
+```
+
+Only `edges` and `nodes` are multiplied; `pageInfo` and other fields are not. It is off by default
+because it raises costs, so check your limit before turning it on.
 
 ---
 
