@@ -12,6 +12,15 @@ Do not edit the entries below the marker by hand.
 
 <!-- version list -->
 
+## v1.4.0 (2026-12-31)
+
+### Features
+
+- Size lists from several argument names
+  ([#61](https://github.com/Checho3388/graphql-complexity/pull/61),
+  [`0ea2a89`](https://github.com/Checho3388/graphql-complexity/commit/0ea2a89cc9fa3d8c4beed55e8aa19aac8f627484))
+
+
 ## v1.3.6 (2026-12-31)
 
 ### Bug Fixes
