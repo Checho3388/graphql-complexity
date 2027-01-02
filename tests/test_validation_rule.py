@@ -1,3 +1,4 @@
+import pytest
 from graphql import build_schema, parse, validate
 
 from graphql_complexity import ArgumentsEstimator, SimpleEstimator
@@ -13,14 +14,16 @@ def _errors(query: str, max_complexity):
     return validate(SCHEMA, parse(query), [rule])
 
 
+@pytest.mark.spec("limit-enforcement: At the limit")
 def test_within_limit_has_no_errors():
     assert _errors("{ a b }", max_complexity=2) == []
 
 
+@pytest.mark.spec("limit-enforcement: Over the limit")
 def test_over_limit_reports_error():
     errors = _errors("{ a b }", max_complexity=1)
     assert len(errors) == 1
-    assert "too complex" in errors[0].message
+    assert "Max complexity is 1," in errors[0].message
     assert "estimated complexity is 2" in errors[0].message
 
 

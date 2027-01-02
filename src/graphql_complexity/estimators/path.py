@@ -18,7 +18,7 @@ class PathEstimator(ComplexityEstimator):
     ``"Type.*"`` (every field of a type) and ``"*.field"`` (a field on any type).
     When several entries match, the most specific wins:
     ``Type.field`` > ``Type.*`` > ``*.field``. Fields with no match cost
-    ``missing_complexity``.
+    ``missing_complexity``. Arguments don't change a field's own cost.
 
     Example:
         >>> PathEstimator({"Query.users": 5, "User.posts": 10, "Post.*": 2})

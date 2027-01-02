@@ -4,13 +4,64 @@ An **estimator** is the strategy that decides how much complexity to assign to e
 GraphQL query. `graphql-complexity` ships with four built-in estimators that cover the most
 common use cases.
 
+## How a cost is calculated
+
+The estimator only sets each field's **own cost**. The rest works the same way for all of them:
+
+```text
+cost of a field = own cost + cost of the fields it selects
+cost of a list  = own cost + requested size × cost of the fields it selects
+```
+
+The cost of a query is the sum of its top-level fields. The requested size is read from the `first`
+argument by default (see [List size arguments](#list-size-arguments)), and is `1` if there is none.
+
+The sections below run the same four queries, from simple to complex, on this schema:
+
+```
+type Query {
+  version: String
+  user: User
+  users(first: Int): [User]
+  tags(first: Int): [String]
+}
+type User { id: ID name: String posts(first: Int): [Post] }
+type Post { title: String }
+```
+
+| Query | `Simple` | `Directives` / `Path` | `Arguments` |
+|---|---|---|---|
+| `{ version }` | 1 | 1 | 1 |
+| `{ user { id name } }` | 3 | 4 | 3 |
+| `{ users(first: 10) { id name } }` | 21 | 33 | 30 |
+| `{ users(first: 10) { name posts(first: 5) { title } } }` | 71 | 123 | 120 |
+
+To see the calculation for one of your own queries, use `explain_complexity`:
+
+```python
+from graphql_complexity import SimpleEstimator, explain_complexity
+
+print(explain_complexity(query, schema, SimpleEstimator(complexity=1)))
+```
+
 ---
 
 ## SimpleEstimator
 
-`SimpleEstimator` assigns a **constant complexity value** to every field. Nested fields are
-multiplied together as the algorithm descends the query tree, so deeper queries naturally cost
-more.
+`SimpleEstimator` gives **every field the same own cost**, whatever its type, arguments or depth.
+Larger queries cost more because they select more fields, and lists multiply what they select.
+
+With `SimpleEstimator(complexity=1)`:
+
+| Query | Calculation | Cost |
+|---|---|---|
+| `{ version }` | 1 | 1 |
+| `{ user { id name } }` | 1 + (1 + 1) | 3 |
+| `{ users(first: 10) { id name } }` | 1 + 10 × (1 + 1) | 21 |
+| `{ users(first: 10) { name posts(first: 5) { title } } }` | 1 + 10 × (1 + 1 + 5 × 1) | 71 |
+
+A list field costs the same whatever its size if it selects nothing: `{ tags(first: 1000) }` costs 1.
+Use `ArgumentsEstimator` if that matters to you.
 
 ### Usage
 
@@ -56,7 +107,17 @@ print(complexity)  # 3
 `DirectivesEstimator` lets you annotate individual fields in your **schema** with a
 `@complexity` directive, giving you fine-grained control over which fields are expensive.
 
-Fields without the directive receive a default cost of `1`.
+Fields without the directive cost `missing_complexity`, which is `1` by default. A field's arguments
+don't change its own cost.
+
+With `3` on `Query.users`, `2` on `User.name` and `5` on `User.posts`:
+
+| Query | Calculation | Cost |
+|---|---|---|
+| `{ version }` | 1 | 1 |
+| `{ user { id name } }` | 1 + (1 + 2) | 4 |
+| `{ users(first: 10) { id name } }` | 3 + 10 × (1 + 2) | 33 |
+| `{ users(first: 10) { name posts(first: 5) { title } } }` | 3 + 10 × (2 + 5 + 5 × 1) | 123 |
 
 ### Schema Directive
 
@@ -130,7 +191,7 @@ query = """
 
 estimator = DirectivesEstimator(raw_schema)
 complexity = get_complexity(query=query, schema=schema, estimator=estimator)
-print(complexity)
+print(complexity)  # 2 + (1 + 1 + 5 + (1 + 3)) = 13
 ```
 
 ---
@@ -142,6 +203,30 @@ arguments** (e.g. `limit`, `first`) or by the **length of a list argument** (e.g
 This makes queries that fetch more items cost proportionally more.
 
 Fields with no matching argument fall back to `default_complexity`.
+
+With `ArgumentsEstimator(multipliers=["first"])`:
+
+| Query | Calculation | Cost |
+|---|---|---|
+| `{ version }` | 1 | 1 |
+| `{ user { id name } }` | 1 + (1 + 1) | 3 |
+| `{ users(first: 10) { id name } }` | 10 + 10 × (1 + 1) | 30 |
+| `{ users(first: 10) { name posts(first: 5) { title } } }` | 10 + 10 × (1 + 5 + 5 × 1) | 120 |
+
+On a list, the size is used for two different things: the estimator pays for the **items returned**
+(10 users), and the list multiplier pays for the **fields selected on each item** (10 × 2). This is
+also why `{ tags(first: 1000) }` costs 1000, although it selects nothing.
+
+**Set both sizes.** They are configured separately, so if your lists use another argument, such as
+`limit`, name it in both places. Otherwise, what the list selects is counted only once:
+
+```python
+from graphql_complexity import ArgumentsEstimator
+from graphql_complexity.config import Config
+
+estimator = ArgumentsEstimator(multipliers=["limit"])
+config = Config(count_arg_name="limit")
+```
 
 ### Usage
 
@@ -291,7 +376,16 @@ because it raises costs, so check your limit before turning it on.
 
 `PathEstimator` reads field costs from an **external mapping** instead of the schema, so you can
 define (and change) costs without annotating or modifying the GraphQL schema, for example from a
-configuration file.
+configuration file. A field's arguments don't change its own cost.
+
+With `PathEstimator({"Query.users": 3, "User.name": 2, "User.posts": 5})`:
+
+| Query | Calculation | Cost |
+|---|---|---|
+| `{ version }` | 1 | 1 |
+| `{ user { id name } }` | 1 + (1 + 2) | 4 |
+| `{ users(first: 10) { id name } }` | 3 + 10 × (1 + 2) | 33 |
+| `{ users(first: 10) { name posts(first: 5) { title } } }` | 3 + 10 × (2 + 5 + 5 × 1) | 123 |
 
 ### Usage
 

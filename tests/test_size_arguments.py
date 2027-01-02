@@ -26,8 +26,10 @@ NAMES = Config(count_arg_name=["first", "last", "limit"])
         ("{ items(last: 5) { id } }", 6),
         ("{ items(limit: 5) { id } }", 6),
         # The largest size wins, so a small one can't hide a big one.
-        ("{ items(first: 1, limit: 50) { id } }", 51),
-        ("{ paged { id } }", 21),
+        pytest.param(
+            "{ items(first: 1, limit: 50) { id } }", 51, marks=pytest.mark.spec("cost-calculation: Largest size wins")
+        ),
+        pytest.param("{ paged { id } }", 21, marks=pytest.mark.spec("cost-calculation: Schema default counts")),
         ("{ paged(first: 3) { id } }", 21),
         ("{ paged(limit: 3) { id } }", 4),
         # No size given: falls back to count_missing_arg_value.
@@ -39,12 +41,14 @@ def test_several_size_argument_names(query, expected):
     assert get_complexity(query, SCHEMA, SimpleEstimator(1), NAMES) == expected
 
 
+@pytest.mark.spec("cost-calculation: Size from a variable")
 def test_size_from_variable():
     query = "query($n: Int) { items(limit: $n) { id } }"
 
     assert get_complexity(query, SCHEMA, SimpleEstimator(1), NAMES, variables={"n": 7}) == 8
 
 
+@pytest.mark.spec("cost-calculation: Multiplier cap")
 def test_max_multiplier_caps_every_name():
     config = Config(count_arg_name=["limit"], max_multiplier=10)
 

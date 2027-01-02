@@ -34,6 +34,7 @@ def test_typename_has_zero_complexity():
     assert complexity == 0
 
 
+@pytest.mark.spec("cost-calculation: Several fields")
 def test_two_fields_simple_complexity_calculation():
     query = """
         query Something {

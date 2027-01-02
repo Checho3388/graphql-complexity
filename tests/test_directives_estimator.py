@@ -1,3 +1,4 @@
+import pytest
 from graphql import build_schema
 
 from graphql_complexity import DirectivesEstimator, get_complexity
@@ -39,6 +40,7 @@ def test_simple_query_with_directive_estimator():
     assert complexity == 5
 
 
+@pytest.mark.spec("estimators: Custom directive name")
 def test_directive_estimator_accepts_to_set_directive_name():
     schema = """directive @cost(
       value: Int!
@@ -90,6 +92,7 @@ def test_():
 
 
 # Add more unit tests regarding the directive estimator
+@pytest.mark.spec("estimators: Field without a directive")
 def test_directive_estimator_accepts_to_set_missing_complexity():
     schema = """directive @complexity(
       # The complexity value for the field
@@ -144,6 +147,7 @@ def test_directive_estimator_should_accept_field_with_directive_is_part_of_an_ob
     assert complexity == 123
 
 
+@pytest.mark.spec("estimators: Same field name on two types")
 def test_same_field_name_on_different_types_keeps_each_cost():
     schema = """directive @complexity(value: Int!) on FIELD_DEFINITION
 
@@ -184,6 +188,7 @@ def test_directives_on_interfaces_and_type_extensions_are_read():
     assert _evaluate_complexity_with_directives_estimator("{ node { id } extra }", schema) == 11
 
 
+@pytest.mark.spec("estimators: Cost inherited from an interface")
 def test_interface_cost_applies_to_implementations_without_their_own():
     schema = """directive @complexity(value: Int!) on FIELD_DEFINITION
 
@@ -203,6 +208,7 @@ def test_interface_cost_applies_to_implementations_without_their_own():
     assert _evaluate_complexity_with_directives_estimator("{ user { id } }", schema) == 7
 
 
+@pytest.mark.spec("estimators: Interface field without a cost")
 def test_unannotated_interface_field_uses_most_expensive_implementation():
     schema = """directive @complexity(value: Int!) on FIELD_DEFINITION
 

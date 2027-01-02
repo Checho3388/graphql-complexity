@@ -22,6 +22,7 @@ def test_root_fields_do_not_multiply():
     assert complexity == 3
 
 
+@pytest.mark.spec("estimators: Constant cost")
 def test_root_fields_complexity_is_added():
     query = """
         query Something {
@@ -137,6 +138,7 @@ def test_complexity_with_other_directives_not_affecting_evaluation():
     assert complexity == 1
 
 
+@pytest.mark.spec("estimators: Negative constant cost")
 def test_simple_estimator_should_not_allow_negative_cost():
     """It should now allow negative cost"""
     with pytest.raises(ValueError, match=r"^'complexity' must be a positive integer \(greater or equal than 0\)$"):

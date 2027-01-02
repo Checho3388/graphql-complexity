@@ -16,14 +16,20 @@ FRAGMENT = "fragment F on Query { items(first: $n) { id } } "
 @pytest.mark.parametrize(
     "query, expected",
     [
-        (SKIP_A + SKIP_B, 0 + 51),
+        pytest.param(
+            SKIP_A + SKIP_B, 0 + 51, marks=pytest.mark.spec("cost-calculation: Default used to skip in another operation")
+        ),
         (SKIP_B + SKIP_A, 0 + 51),
-        (SIZE_A + SIZE_B, 2 + 51),
+        pytest.param(SIZE_A + SIZE_B, 2 + 51, marks=pytest.mark.spec("cost-calculation: Size default in another operation")),
         (SIZE_A + SIZE_A.replace("A(", "C("), 2 + 2),
         # B declares no default, so its size is unknown rather than A's.
         (SIZE_B + "query C($n: Int) { items(first: $n) { id } }", 51 + 2),
         # A shared fragment is sized by each operation that uses it.
-        ("query A($n: Int = 1) { ...F } query B($n: Int = 50) { ...F } " + FRAGMENT, 2 + 51),
+        pytest.param(
+            "query A($n: Int = 1) { ...F } query B($n: Int = 50) { ...F } " + FRAGMENT,
+            2 + 51,
+            marks=pytest.mark.spec("cost-calculation: Shared fragment"),
+        ),
         # The default also applies when the fragment comes first.
         (FRAGMENT + "query B($n: Int = 50) { ...F }", 51),
     ],
@@ -54,6 +60,7 @@ def test_many_different_defaults_are_counted():
     assert get_complexity(query, SCHEMA, SimpleEstimator(1)) == sum(1 + n for n in range(50))
 
 
+@pytest.mark.spec("limit-enforcement: Too many different defaults")
 def test_excessive_different_defaults_are_rejected():
     rule = build_complexity_rule(SimpleEstimator(1), max_complexity=10**9)
     query = _operations_with_different_defaults(400)
@@ -63,6 +70,7 @@ def test_excessive_different_defaults_are_rejected():
     assert "different variable defaults" in validate(SCHEMA, parse(query), [rule])[0].message
 
 
+@pytest.mark.spec("limit-enforcement: Many operations with the same defaults")
 def test_many_operations_sharing_defaults_are_not_rejected():
     query = " ".join(f"query Q{n}($n: Int = 1) {{ items(first: $n) {{ id }} }}" for n in range(400))
 

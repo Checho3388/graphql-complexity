@@ -18,11 +18,13 @@ SCHEMA = build_schema("type Query { a: String }")
     ],
 )
 @pytest.mark.parametrize("calculate", [get_complexity, explain_complexity])
+@pytest.mark.spec("cost-calculation: Fragment cycle")
 def test_fragment_cycle_raises_graphql_error(query, calculate):
     with pytest.raises(GraphQLError, match="Fragment cycle"):
         calculate(query, SCHEMA, SimpleEstimator(1))
 
 
+@pytest.mark.spec("cost-calculation: Fragment used twice")
 def test_fragment_used_twice_is_not_a_cycle():
     query = "{ ...F ...F } fragment F on Query { a }"
 
@@ -51,6 +53,7 @@ def test_strawberry_extension_returns_error_on_fragment_cycle():
 
 
 @pytest.mark.parametrize("calculate", [get_complexity, explain_complexity])
+@pytest.mark.spec("cost-calculation: Fragments nested many times over")
 def test_each_fragment_is_calculated_once(calculate, monkeypatch):
     levels = 10
     query = "{ ...F0 } " + " ".join(f"fragment F{i} on Query {{ ...F{i + 1} ...F{i + 1} }}" for i in range(levels))

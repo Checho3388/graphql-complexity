@@ -1,3 +1,4 @@
+import pytest
 from graphql import build_schema
 
 from graphql_complexity import SimpleEstimator, get_complexity
@@ -10,6 +11,7 @@ def _evaluate_complexity_with_simple_estimator(query: str, field_complexity=1):
     return get_complexity(query, build_schema(schema), estimator)
 
 
+@pytest.mark.spec("cost-calculation: Default size argument")
 def test_complexity_reads_count_from_query_args():
     query = """query {
         droid {

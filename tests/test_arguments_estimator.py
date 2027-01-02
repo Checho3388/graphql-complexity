@@ -1,3 +1,4 @@
+import pytest
 from graphql import build_schema
 
 from graphql_complexity import get_complexity
@@ -35,18 +36,21 @@ def test_int_argument_multiplies_complexity():
     assert complexity == 10
 
 
+@pytest.mark.spec("estimators: List argument")
 def test_list_argument_uses_length_as_multiplier():
     query = """query { books(ids: ["a", "b", "c"]) }"""
     complexity = _evaluate_complexity(query, multipliers=["ids"])
     assert complexity == 3
 
 
+@pytest.mark.spec("estimators: Number argument")
 def test_custom_default_complexity_scales_with_multiplier():
     query = """query { books(limit: 5) }"""
     complexity = _evaluate_complexity(query, multipliers=["limit"], default_complexity=3)
     assert complexity == 15
 
 
+@pytest.mark.spec("estimators: No matching argument")
 def test_non_matching_argument_is_ignored():
     query = """query { books(name: "foo") }"""
     complexity = _evaluate_complexity(query, multipliers=["limit"])
@@ -91,6 +95,7 @@ def test_empty_list_argument_results_in_zero_complexity():
     assert complexity == 0  # len([]) = 0 → default_complexity * 0 = 0
 
 
+@pytest.mark.spec("estimators: Argument with a schema default")
 def test_schema_argument_default_is_used_as_multiplier():
     schema = build_schema("type Query { books(limit: Int = 8): String }")
     estimator = ArgumentsEstimator(multipliers=["limit"])
@@ -98,6 +103,7 @@ def test_schema_argument_default_is_used_as_multiplier():
     assert get_complexity("query { books }", schema, estimator) == 8
 
 
+@pytest.mark.spec("estimators: Capped argument")
 def test_configured_multiplier_cap_limits_argument_cost():
     from graphql_complexity.config import Config
 
@@ -134,6 +140,7 @@ def test_nested_non_null_lists_multiply_descendant_costs():
     assert get_complexity(query, schema, ArgumentsEstimator(multipliers=["limit"]), config) == 32
 
 
+@pytest.mark.spec("estimators: Negative argument")
 def test_negative_numeric_multiplier_is_clamped_to_zero():
     estimator = ArgumentsEstimator(multipliers=["limit"])
     query = "query { books(limit: -5) }"
@@ -142,8 +149,6 @@ def test_negative_numeric_multiplier_is_clamped_to_zero():
 
 
 def test_negative_multiplier_cap_is_rejected():
-    import pytest
-
     from graphql_complexity.config import Config
 
     with pytest.raises(ValueError, match="max_multiplier"):

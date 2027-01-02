@@ -47,9 +47,29 @@ jobs:
       run: poetry run ruff format --check src tests
 
     - name: Run unit tests
-      run: poetry run pytest --ignore=tests/benchmarks/ --cov=./ --cov-report=xml
+      run: poetry run pytest --ignore=tests/benchmarks/ --check-specs --cov=./ --cov-report=xml
 
     - name: Upload coverage reports to Codecov
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
+
+  specs:
+    name: Validate specs
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    env:
+      OPENSPEC_TELEMETRY: "0"
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "24"
+
+    # Checks the documents. The tests' --check-specs option checks the behavior.
+    - name: Validate OpenSpec documents
+      run: npx --yes @fission-ai/openspec@2.5.0 validate --all --strict --no-interactive

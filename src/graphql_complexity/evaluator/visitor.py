@@ -27,8 +27,8 @@ class ComplexityVisitor(Visitor):
     The complexity is calculated by visiting the document and using the
     ComplexityEstimator to get the complexity of each field.
 
-    The complexity of the fields is calculated by multiplying the complexity of
-    the field by the complexity of the parent fields.
+    The complexity of a field is its own cost plus the complexity of the fields it
+    selects, which is multiplied by the requested size when the field is a list.
 
     The complexity of the operations is calculated by summing the complexity of
     the fields in the operation.
