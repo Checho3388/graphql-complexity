@@ -206,10 +206,3 @@ def test_null_schema_default_falls_through_to_the_next_multiplier():
     estimator = ArgumentsEstimator(multipliers=["ids", "limit"])
 
     assert get_complexity("{ books }", schema, estimator) == 20
-
-
-@pytest.mark.spec("estimators: Size argument on a list field")
-def test_size_argument_scales_both_the_list_field_and_its_children():
-    schema = build_schema("type Item { id: ID } type Query { items(first: Int): [Item] }")
-
-    assert get_complexity("{ items(first: 10) { id } }", schema, ArgumentsEstimator(multipliers=["first"])) == 20

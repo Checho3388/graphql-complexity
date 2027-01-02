@@ -60,9 +60,10 @@ def _inherit_interface_costs(costs: dict[str, int], interfaces: dict[str, set[st
 
 
 class DirectivesEstimator(ComplexityEstimator):
-    """Complexity estimator that uses directives to get the complexity of the fields.
-    The complexity is calculated by visiting the schema and using the complexity
-    directive to get the complexity of each field.
+    """Reads the own cost of each field from a directive in the schema.
+
+    Fields without the directive take the cost declared through an interface, if any, or
+    ``missing_complexity``. Arguments don't change a field's own cost.
 
     Example:
         Given the following schema:

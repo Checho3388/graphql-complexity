@@ -1,12 +1,49 @@
 # estimators Specification
 
 ## Purpose
-Defines the cost that each built-in estimator gives to a single field. How those costs are combined is defined in the `cost-calculation` spec. Scenarios use the default `Config` unless they say otherwise.
+Defines the cost that each built-in estimator gives to a single field. Every estimator is then combined in the same way, defined in the `cost-calculation` spec:
+
+- The cost of a field is its own cost, set by the estimator, plus the cost of what it selects.
+- On a list, the cost of what it selects is multiplied by the requested size. Its own cost is not.
+
+Each estimator is shown on the same four queries, from simple to complex, so they can be compared. Those scenarios use this schema. Every scenario uses the default `Config` unless it says otherwise.
+
+```graphql
+type Query {
+  version: String
+  user: User
+  users(first: Int): [User]
+  accounts(limit: Int): [User]
+  tags(first: Int): [String]
+}
+type User { id: ID name: String posts(first: Int): [Post] }
+type Post { title: String }
+```
 
 ## Requirements
 
 ### Requirement: SimpleEstimator uses one cost for every field
-`SimpleEstimator` SHALL give every field the cost set in `complexity`, and SHALL reject a negative one.
+`SimpleEstimator` SHALL give every field the cost set in `complexity`, and SHALL reject a negative one. It SHALL NOT depend on the field, its arguments or its depth.
+
+#### Scenario: SimpleEstimator on one field
+- **GIVEN** `SimpleEstimator(complexity=1)`
+- **WHEN** the query is `{ version }`
+- **THEN** the cost is 1
+
+#### Scenario: SimpleEstimator on nested fields
+- **GIVEN** `SimpleEstimator(complexity=1)`
+- **WHEN** the query is `{ user { id name } }`
+- **THEN** the cost is 3: 1 for `user`, 1 for `id` and 1 for `name`
+
+#### Scenario: SimpleEstimator on a list
+- **GIVEN** `SimpleEstimator(complexity=1)`
+- **WHEN** the query is `{ users(first: 10) { id name } }`
+- **THEN** the cost is 21: 1 for `users`, plus 10 × 2 for `id` and `name`
+
+#### Scenario: SimpleEstimator on nested lists
+- **GIVEN** `SimpleEstimator(complexity=1)`
+- **WHEN** the query is `{ users(first: 10) { name posts(first: 5) { title } } }`
+- **THEN** the cost is 71: 1 for `users`, plus 10 × 7 for what each user selects, which is 1 for `name`, 1 for `posts` and 5 × 1 for `title`
 
 #### Scenario: Constant cost
 - **GIVEN** `SimpleEstimator(complexity=5)`
@@ -18,7 +55,27 @@ Defines the cost that each built-in estimator gives to a single field. How those
 - **THEN** a `ValueError` is raised
 
 ### Requirement: DirectivesEstimator reads costs from the schema
-`DirectivesEstimator` SHALL give a field the cost in its directive, `@complexity(value: ...)` by default. A field without one SHALL take the cost declared on an interface its type implements. An interface field without one SHALL take the highest cost among its implementations. Any other field SHALL cost `missing_complexity`, which is 1 by default.
+`DirectivesEstimator` SHALL give a field the cost in its directive, `@complexity(value: ...)` by default. A field without one SHALL take the cost declared on an interface its type implements. An interface field without one SHALL take the highest cost among its implementations. Any other field SHALL cost `missing_complexity`, which is 1 by default. The field's arguments SHALL NOT change its own cost.
+
+#### Scenario: DirectivesEstimator on one field
+- **GIVEN** `@complexity(value: 3)` on `Query.users`, `@complexity(value: 2)` on `User.name` and `@complexity(value: 5)` on `User.posts`
+- **WHEN** the query is `{ version }`
+- **THEN** the cost is 1, because `version` has no cost of its own
+
+#### Scenario: DirectivesEstimator on nested fields
+- **GIVEN** `@complexity(value: 3)` on `Query.users`, `@complexity(value: 2)` on `User.name` and `@complexity(value: 5)` on `User.posts`
+- **WHEN** the query is `{ user { id name } }`
+- **THEN** the cost is 4: 1 for `user`, 1 for `id` and 2 for `name`
+
+#### Scenario: DirectivesEstimator on a list
+- **GIVEN** `@complexity(value: 3)` on `Query.users`, `@complexity(value: 2)` on `User.name` and `@complexity(value: 5)` on `User.posts`
+- **WHEN** the query is `{ users(first: 10) { id name } }`
+- **THEN** the cost is 33: 3 for `users`, plus 10 × 3 for `id` and `name`
+
+#### Scenario: DirectivesEstimator on nested lists
+- **GIVEN** `@complexity(value: 3)` on `Query.users`, `@complexity(value: 2)` on `User.name` and `@complexity(value: 5)` on `User.posts`
+- **WHEN** the query is `{ users(first: 10) { name posts(first: 5) { title } } }`
+- **THEN** the cost is 123: 3 for `users`, plus 10 × 12 for what each user selects, which is 2 for `name`, 5 for `posts` and 5 × 1 for `title`
 
 #### Scenario: Custom directive name
 - **GIVEN** `directive_name="cost"`, and a schema with `oneField @cost(value: 3)`, `otherField @cost(value: 1)` and `withoutDirective`
@@ -46,7 +103,27 @@ Defines the cost that each built-in estimator gives to a single field. How those
 - **THEN** the cost is 9
 
 ### Requirement: PathEstimator reads costs from a mapping
-`PathEstimator` SHALL give a field the cost of its most specific matching path, in this order: `Type.field`, `Type.*`, `*.field`, `*.*`. Fields without a match SHALL cost `missing_complexity`, which is 1 by default. Invalid paths and costs SHALL be rejected.
+`PathEstimator` SHALL give a field the cost of its most specific matching path, in this order: `Type.field`, `Type.*`, `*.field`, `*.*`. Fields without a match SHALL cost `missing_complexity`, which is 1 by default. Invalid paths and costs SHALL be rejected. The field's arguments SHALL NOT change its own cost.
+
+#### Scenario: PathEstimator on one field
+- **GIVEN** the costs `{"Query.users": 3, "User.name": 2, "User.posts": 5}`
+- **WHEN** the query is `{ version }`
+- **THEN** the cost is 1, because `version` has no cost of its own
+
+#### Scenario: PathEstimator on nested fields
+- **GIVEN** the costs `{"Query.users": 3, "User.name": 2, "User.posts": 5}`
+- **WHEN** the query is `{ user { id name } }`
+- **THEN** the cost is 4: 1 for `user`, 1 for `id` and 2 for `name`
+
+#### Scenario: PathEstimator on a list
+- **GIVEN** the costs `{"Query.users": 3, "User.name": 2, "User.posts": 5}`
+- **WHEN** the query is `{ users(first: 10) { id name } }`
+- **THEN** the cost is 33: 3 for `users`, plus 10 × 3 for `id` and `name`
+
+#### Scenario: PathEstimator on nested lists
+- **GIVEN** the costs `{"Query.users": 3, "User.name": 2, "User.posts": 5}`
+- **WHEN** the query is `{ users(first: 10) { name posts(first: 5) { title } } }`
+- **THEN** the cost is 123: 3 for `users`, plus 10 × 12 for what each user selects, which is 2 for `name`, 5 for `posts` and 5 × 1 for `title`
 
 #### Scenario: Most specific path wins
 - **GIVEN** the costs `{"User.id": 9, "User.*": 5, "*.id": 3, "*.name": 4}`
@@ -74,7 +151,15 @@ Defines the cost that each built-in estimator gives to a single field. How those
 ### Requirement: ArgumentsEstimator scales the cost of the field
 `ArgumentsEstimator` SHALL give a field the cost `default_complexity` times the value of an argument named in `multipliers`, or times its length when it is a list. A schema default SHALL be used when the client omits the argument. Without a matching argument, the field SHALL cost `default_complexity`.
 
-This is separate from the list multiplier in `cost-calculation`, which applies to what a list field selects. Both apply when they read the same argument.
+#### Scenario: ArgumentsEstimator on one field
+- **GIVEN** `ArgumentsEstimator(multipliers=["first"])`
+- **WHEN** the query is `{ version }`
+- **THEN** the cost is 1
+
+#### Scenario: ArgumentsEstimator on nested fields
+- **GIVEN** `ArgumentsEstimator(multipliers=["first"])`
+- **WHEN** the query is `{ user { id name } }`
+- **THEN** the cost is 3: 1 for `user`, 1 for `id` and 1 for `name`
 
 #### Scenario: Number argument
 - **GIVEN** `ArgumentsEstimator(multipliers=["limit"], default_complexity=3)`
@@ -106,7 +191,30 @@ This is separate from the list multiplier in `cost-calculation`, which applies t
 - **WHEN** the query is `{ books(limit: -5) }`
 - **THEN** the cost is 0, not a negative number that would offset other fields
 
-#### Scenario: Size argument on a list field
-- **GIVEN** `ArgumentsEstimator(multipliers=["first"])` and a schema where `items` returns a list
-- **WHEN** the query is `{ items(first: 10) { id } }`
-- **THEN** the cost is 20: 10 for `items` and 10 times 1 for `id`
+### Requirement: ArgumentsEstimator charges for the items of a list
+On a list, `ArgumentsEstimator` SHALL charge for the items returned, in addition to the list multiplier, which charges for the fields selected on each item. They are configured separately: `multipliers` sets the first and `count_arg_name` in `Config` sets the second.
+
+#### Scenario: ArgumentsEstimator on a list
+- **GIVEN** `ArgumentsEstimator(multipliers=["first"])`
+- **WHEN** the query is `{ users(first: 10) { id name } }`
+- **THEN** the cost is 30: 10 for `users`, plus 10 × 2 for `id` and `name`
+
+#### Scenario: ArgumentsEstimator on nested lists
+- **GIVEN** `ArgumentsEstimator(multipliers=["first"])`
+- **WHEN** the query is `{ users(first: 10) { name posts(first: 5) { title } } }`
+- **THEN** the cost is 120: 10 for `users`, plus 10 × 11 for what each user selects, which is 1 for `name`, 5 for `posts` and 5 × 1 for `title`
+
+#### Scenario: ArgumentsEstimator on a list without subfields
+- **GIVEN** `ArgumentsEstimator(multipliers=["first"])`
+- **WHEN** the query is `{ tags(first: 1000) }`
+- **THEN** the cost is 1000, so a large list of plain values is not cheap
+
+#### Scenario: ArgumentsEstimator with a size the Config does not read
+- **GIVEN** `ArgumentsEstimator(multipliers=["limit"])` and the default `Config`, which reads sizes from `first`
+- **WHEN** the query is `{ accounts(limit: 10) { id name } }`
+- **THEN** the cost is 12: 10 for `accounts`, plus 1 × 2 for `id` and `name`
+
+#### Scenario: ArgumentsEstimator with the same size in the Config
+- **GIVEN** `ArgumentsEstimator(multipliers=["limit"])` and `count_arg_name` is `"limit"`
+- **WHEN** the query is `{ accounts(limit: 10) { id name } }`
+- **THEN** the cost is 30: 10 for `accounts`, plus 10 × 2 for `id` and `name`

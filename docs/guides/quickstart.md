@@ -58,7 +58,9 @@ The `get_complexity` function accepts three required arguments and two optional 
 | `variables` | `dict` *(optional)* | Runtime operation variables, used to resolve `$var` arguments |
 
 The library **walks every node** in the parsed query AST and calls the estimator on each field.
-The scores are summed into a single integer — the total complexity of the operation.
+The scores are summed into a single integer — the total complexity of the operation. On a list, the
+scores of the selected fields are multiplied by the requested size. See
+[How a cost is calculated](estimators.md).
 
 ## Enforcing a Complexity Limit
 

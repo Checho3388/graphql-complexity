@@ -2,8 +2,13 @@ from graphql_complexity.estimators.base import ComplexityEstimator
 
 
 class SimpleEstimator(ComplexityEstimator):
-    """Simple complexity estimator that returns a constant complexity for all fields.
-    Constant can be set in the constructor."""
+    """Gives every field the same own cost, whatever its type, arguments or depth.
+
+    Example:
+        With ``SimpleEstimator(complexity=1)``:
+            - ``{ user { id name } }`` costs 1 + (1 + 1) = 3
+            - ``{ users(first: 10) { id name } }`` costs 1 + 10 * (1 + 1) = 21
+    """
 
     def __init__(self, complexity: int = 1):
         if complexity < 0:

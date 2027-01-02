@@ -7,7 +7,15 @@ from graphql_complexity.evaluator.utils import get_argument_default
 class ArgumentsEstimator(ComplexityEstimator):
     """
     Estimates complexity by multiplying a base value by
-    numeric argument values (e.g. first, limit, ids).
+    numeric argument values (e.g. first, limit) or by the length of list arguments (e.g. ids).
+
+    On a list field, this pays for the items returned. What each item selects is multiplied
+    separately, by the size read from ``Config.count_arg_name`` (``first`` by default), so
+    set both when your lists use another argument.
+
+    Example:
+        With ``ArgumentsEstimator(multipliers=["first"])``,
+        ``{ users(first: 10) { id name } }`` costs 10 + 10 * (1 + 1) = 30.
 
     Usage:
         estimator = ArgumentsEstimator(
