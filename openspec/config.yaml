@@ -15,6 +15,7 @@ rules:
   specs:
     - Use a concrete query and an exact cost or error in every scenario, so it can be checked without reading code.
     - Name the estimator and any non-default config in a GIVEN line, unless the spec's Purpose already sets them.
+    - 'Explain every cost field by field, such as "3: 1 for `a`, 1 for `y` and 1 for `z`", so the reader can check the sum.'
     - Every bug fix adds a scenario that fails before the fix.
     - Include a scenario for how a client could abuse the change, if there is one.
     - Keep scenario names unique within a spec. Tests refer to them by name.

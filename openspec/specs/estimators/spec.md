@@ -28,7 +28,7 @@ type Post { title: String }
 #### Scenario: SimpleEstimator on one field
 - **GIVEN** `SimpleEstimator(complexity=1)`
 - **WHEN** the query is `{ version }`
-- **THEN** the cost is 1
+- **THEN** the cost is 1 for `version`
 
 #### Scenario: SimpleEstimator on nested fields
 - **GIVEN** `SimpleEstimator(complexity=1)`
@@ -48,7 +48,7 @@ type Post { title: String }
 #### Scenario: Constant cost
 - **GIVEN** `SimpleEstimator(complexity=5)`
 - **WHEN** the query is `{ version anotherVersion: version }`
-- **THEN** the cost is 10
+- **THEN** the cost is 10: 5 for `version` and 5 for `anotherVersion`
 
 #### Scenario: Negative constant cost
 - **WHEN** `SimpleEstimator(-1)` is created
@@ -60,7 +60,7 @@ type Post { title: String }
 #### Scenario: DirectivesEstimator on one field
 - **GIVEN** `@complexity(value: 3)` on `Query.users`, `@complexity(value: 2)` on `User.name` and `@complexity(value: 5)` on `User.posts`
 - **WHEN** the query is `{ version }`
-- **THEN** the cost is 1, because `version` has no cost of its own
+- **THEN** the cost is 1 for `version`, the default `missing_complexity`, because no cost is declared for it
 
 #### Scenario: DirectivesEstimator on nested fields
 - **GIVEN** `@complexity(value: 3)` on `Query.users`, `@complexity(value: 2)` on `User.name` and `@complexity(value: 5)` on `User.posts`
@@ -80,27 +80,27 @@ type Post { title: String }
 #### Scenario: Custom directive name
 - **GIVEN** `directive_name="cost"`, and a schema with `oneField @cost(value: 3)`, `otherField @cost(value: 1)` and `withoutDirective`
 - **WHEN** the query is `{ oneField otherField withoutDirective }`
-- **THEN** the cost is 5
+- **THEN** the cost is 5: 3 for `oneField`, 1 for `otherField` and the default 1 for `withoutDirective`
 
 #### Scenario: Field without a directive
 - **GIVEN** `missing_complexity=10`, and a schema with `oneField @complexity(value: 3)`, `otherField @complexity(value: 1)` and `withoutDirective`
 - **WHEN** the query is `{ oneField otherField withoutDirective }`
-- **THEN** the cost is 14
+- **THEN** the cost is 14: 3 for `oneField`, 1 for `otherField` and 10 for `withoutDirective`
 
 #### Scenario: Same field name on two types
 - **GIVEN** `A.id` costs 50, `B.id` costs 3, and `Query.a` and `Query.b` cost 0
 - **WHEN** the queries are `{ a { id } }` and `{ b { id } }`
-- **THEN** the costs are 50 and 3
+- **THEN** the costs are 50 (0 for `a` and 50 for `A.id`) and 3 (0 for `b` and 3 for `B.id`)
 
 #### Scenario: Cost inherited from an interface
 - **GIVEN** `User` implements `Node`, only `Node.id` declares a cost, which is 7, and `Query.user` costs 0
 - **WHEN** the query is `{ user { id } }`
-- **THEN** the cost is 7
+- **THEN** the cost is 7: 0 for `user` and 7 for `id`, taken from `Node.id`
 
 #### Scenario: Interface field without a cost
 - **GIVEN** `User.id` costs 5, `Post.id` costs 9, both types implement `Node`, `Node.id` declares no cost, and `Query.node` costs 0
 - **WHEN** the query is `{ node { id } }`
-- **THEN** the cost is 9
+- **THEN** the cost is 9: 0 for `node` and 9 for `id`, the larger of `User.id` and `Post.id`
 
 ### Requirement: PathEstimator reads costs from a mapping
 `PathEstimator` SHALL give a field the cost of its most specific matching path, in this order: `Type.field`, `Type.*`, `*.field`, `*.*`. Fields without a match SHALL cost `missing_complexity`, which is 1 by default. Invalid paths and costs SHALL be rejected. The field's arguments SHALL NOT change its own cost.
@@ -108,7 +108,7 @@ type Post { title: String }
 #### Scenario: PathEstimator on one field
 - **GIVEN** the costs `{"Query.users": 3, "User.name": 2, "User.posts": 5}`
 - **WHEN** the query is `{ version }`
-- **THEN** the cost is 1, because `version` has no cost of its own
+- **THEN** the cost is 1 for `version`, the default `missing_complexity`, because no cost is declared for it
 
 #### Scenario: PathEstimator on nested fields
 - **GIVEN** the costs `{"Query.users": 3, "User.name": 2, "User.posts": 5}`
@@ -133,12 +133,12 @@ type Post { title: String }
 #### Scenario: Wildcard for any field
 - **GIVEN** the costs `{"Query.users": 5, "*.*": 2}`
 - **WHEN** the query is `{ users { name } version }`
-- **THEN** the cost is 9
+- **THEN** the cost is 9: 5 for `users`, 2 for `name` and 2 for `version`
 
 #### Scenario: Field without a path
 - **GIVEN** no costs and `missing_complexity=4`
 - **WHEN** the query is `{ version }`
-- **THEN** the cost is 4
+- **THEN** the cost is 4 for `version`, the value of `missing_complexity`
 
 #### Scenario: Invalid path
 - **WHEN** a `PathEstimator` is created with the path `users`, which has no type
@@ -154,7 +154,7 @@ type Post { title: String }
 #### Scenario: ArgumentsEstimator on one field
 - **GIVEN** `ArgumentsEstimator(multipliers=["first"])`
 - **WHEN** the query is `{ version }`
-- **THEN** the cost is 1
+- **THEN** the cost is 1 for `version`, because it has no `first` argument
 
 #### Scenario: ArgumentsEstimator on nested fields
 - **GIVEN** `ArgumentsEstimator(multipliers=["first"])`
@@ -164,32 +164,32 @@ type Post { title: String }
 #### Scenario: Number argument
 - **GIVEN** `ArgumentsEstimator(multipliers=["limit"], default_complexity=3)`
 - **WHEN** the query is `{ books(limit: 5) }`
-- **THEN** the cost is 15
+- **THEN** the cost is 15: 3 × 5 for `books`
 
 #### Scenario: List argument
 - **GIVEN** `ArgumentsEstimator(multipliers=["ids"])`
 - **WHEN** the query is `{ books(ids: ["a", "b", "c"]) }`
-- **THEN** the cost is 3
+- **THEN** the cost is 3: 1 × 3 for `books`, because `ids` has 3 values
 
 #### Scenario: No matching argument
 - **GIVEN** `ArgumentsEstimator(multipliers=["limit"])`
 - **WHEN** the query is `{ books(name: "foo") }`
-- **THEN** the cost is 1
+- **THEN** the cost is 1 for `books`, because `name` is not in `multipliers`
 
 #### Scenario: Argument with a schema default
 - **GIVEN** `ArgumentsEstimator(multipliers=["limit"])` and a schema with `books(limit: Int = 8)`
 - **WHEN** the query is `{ books }`
-- **THEN** the cost is 8
+- **THEN** the cost is 8: 1 × 8 for `books`, the default of `limit`
 
 #### Scenario: Capped argument
 - **GIVEN** `ArgumentsEstimator(multipliers=["limit"])` and `max_multiplier` is 25
 - **WHEN** the query is `{ books(limit: 1000) }`
-- **THEN** the cost is 25
+- **THEN** the cost is 25: 1 × 25 for `books`, capped at 25 instead of 1000
 
 #### Scenario: Negative argument
 - **GIVEN** `ArgumentsEstimator(multipliers=["limit"])`
 - **WHEN** the query is `{ books(limit: -5) }`
-- **THEN** the cost is 0, not a negative number that would offset other fields
+- **THEN** the cost is 0: 1 × 0 for `books`, because a negative size counts as 0 and cannot offset other fields
 
 ### Requirement: ArgumentsEstimator charges for the items of a list
 On a list, `ArgumentsEstimator` SHALL charge for the items returned, in addition to the list multiplier, which charges for the fields selected on each item. They are configured separately: `multipliers` sets the first and `count_arg_name` in `Config` sets the second.
@@ -207,7 +207,7 @@ On a list, `ArgumentsEstimator` SHALL charge for the items returned, in addition
 #### Scenario: ArgumentsEstimator on a list without subfields
 - **GIVEN** `ArgumentsEstimator(multipliers=["first"])`
 - **WHEN** the query is `{ tags(first: 1000) }`
-- **THEN** the cost is 1000, so a large list of plain values is not cheap
+- **THEN** the cost is 1000: 1 × 1000 for `tags`, so a large list of plain values is not cheap
 
 #### Scenario: ArgumentsEstimator with a size the Config does not read
 - **GIVEN** `ArgumentsEstimator(multipliers=["limit"])` and the default `Config`, which reads sizes from `first`
