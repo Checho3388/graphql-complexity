@@ -14,6 +14,7 @@ rules:
     - List separately any change to dependencies, CI, release files or the public API. These need the maintainer's explicit approval.
   specs:
     - Use a concrete query and an exact cost or error in every scenario, so it can be checked without reading code.
+    - Name the estimator and any non-default config in a GIVEN line, unless the spec's Purpose already sets them.
     - Every bug fix adds a scenario that fails before the fix.
     - Include a scenario for how a client could abuse the change, if there is one.
     - Keep scenario names unique within a spec. Tests refer to them by name.

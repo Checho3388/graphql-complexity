@@ -70,6 +70,23 @@ def test_link_to_an_unknown_scenario_is_rejected(tmp_path):
     assert "unknown scenario: cost: Typo" in result.stdout
 
 
+def test_repeated_scenario_name_is_rejected(tmp_path):
+    spec = SPEC + "\n#### Scenario: Two fields\n- **WHEN** x\n- **THEN** y\n"
+
+    result = _run(tmp_path, LINKED + "def test_a(): pass\n", "--check-specs", spec=spec)
+
+    assert result.returncode == 1
+    assert "repeated scenario: cost: Two fields" in result.stdout
+
+
+def test_change_in_progress_can_repeat_a_scenario_it_modifies(tmp_path):
+    change = "## MODIFIED Requirements\n\n### Requirement: Fields cost\nIt SHALL.\n\n#### Scenario: Two fields\n- **THEN** x\n"
+
+    result = _run(tmp_path, LINKED + "def test_a(): pass\n", "--check-specs", change=change)
+
+    assert result.returncode == 0, result.stdout
+
+
 def test_scenarios_of_a_change_in_progress_are_required(tmp_path):
     change = "## ADDED Requirements\n\n### Requirement: New\nIt SHALL.\n\n#### Scenario: Brand new\n- **THEN** x\n"
 

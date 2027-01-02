@@ -22,6 +22,7 @@ def test_exact_paths_are_summed():
     assert _complexity("query { users { posts { title } } }", costs) == 18
 
 
+@pytest.mark.spec("estimators: Field without a path")
 def test_missing_fields_use_missing_complexity():
     assert _complexity("query { version }", {}) == 1
     assert _complexity("query { version }", {}, missing_complexity=4) == 4
@@ -43,11 +44,13 @@ def test_field_wildcard():
     assert _complexity("query { users { id posts { id } } }", costs) == 1 + 1
 
 
+@pytest.mark.spec("estimators: Most specific path wins")
 def test_exact_beats_type_wildcard_beats_field_wildcard():
     costs = {"User.id": 9, "User.*": 5, "*.id": 3, "*.name": 4}
     assert _complexity("query { users { id name posts { id } } }", costs) == 1 + 9 + 5 + 5 + 3
 
 
+@pytest.mark.spec("estimators: Wildcard for any field")
 def test_global_wildcard_is_lowest_priority_fallback():
     costs = {"Query.users": 5, "*.*": 2}
     assert _complexity("query { users { name } version }", costs) == 5 + 2 + 2
@@ -69,12 +72,14 @@ def test_meta_fields_are_free():
 
 
 @pytest.mark.parametrize("path", ["users", "Query.", ".users", "Query.users.id", ""])
+@pytest.mark.spec("estimators: Invalid path")
 def test_invalid_paths_are_rejected(path):
     with pytest.raises(ValueError, match="Invalid path"):
         PathEstimator({path: 1})
 
 
 @pytest.mark.parametrize("cost", [-1, 1.5, "2", True, None])
+@pytest.mark.spec("estimators: Invalid path cost")
 def test_invalid_costs_are_rejected(cost):
     with pytest.raises(ValueError, match="non-negative integer"):
         PathEstimator({"Query.users": cost})

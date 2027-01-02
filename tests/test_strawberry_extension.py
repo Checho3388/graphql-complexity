@@ -57,7 +57,6 @@ def test_one_field_simple_complexity_calculation():
     assert result.extensions["complexity"]["value"] == 1
 
 
-@pytest.mark.spec("cost-calculation: Several fields")
 def test_two_fields_simple_complexity_calculation():
     query = """
         query Something {
@@ -200,6 +199,7 @@ def test_complexity_handles_fragments_definition_after_operation_definition():
     assert result.extensions["complexity"]["value"] == 6
 
 
+@pytest.mark.spec("limit-enforcement: Over the limit in Strawberry")
 def test_extension_returns_error_when_complexity_is_bigger_than_the_limit():
     query = """
         query Something {
@@ -255,7 +255,6 @@ def test_extension_does_not_resolve_fields_when_limiting():
     assert resolver_calls == 1
 
 
-@pytest.mark.spec("limit-enforcement: Over the limit in Strawberry")
 def test_extension_uses_variables_to_limit_complexity():
     @strawberry.type
     class Query:

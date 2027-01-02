@@ -63,3 +63,10 @@ def test_skipped_fragment_does_not_bypass_the_limit():
     errors = validate(SCHEMA, parse("{ a { ... @skip(if: true) { x } y z } }"), [rule])
 
     assert len(errors) == 1
+
+
+@pytest.mark.spec("cost-calculation: Skip condition without a value")
+def test_skip_condition_without_a_value_is_counted():
+    query = "query($s: Boolean!) { a { x @skip(if: $s) y z } }"
+
+    assert get_complexity(query, SCHEMA, SimpleEstimator(1)) == 4

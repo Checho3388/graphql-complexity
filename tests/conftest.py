@@ -1,7 +1,7 @@
 """Links tests to OpenSpec scenarios.
 
 Mark a test with ``@pytest.mark.spec("<spec>: <scenario>")``. With ``--check-specs``
-(used in CI), the run fails unless every scenario has a linked test that passed.
+(used in CI), the run fails unless every scenario has a unique name and a linked test that passed.
 """
 
 import re
@@ -25,12 +25,15 @@ class SpecCheck:
     def __init__(self, root):
         # Specs in force, plus those of changes in progress (not archived ones).
         files = [*root.glob("specs/**/spec.md"), *root.glob("changes/*/specs/**/spec.md")]
-        self.scenarios = {
-            f"{path.parent.name}: {name}"
-            for path in files
-            if "archive" not in path.relative_to(root).parts[:2]
-            for name in SCENARIO.findall(path.read_text(encoding="utf-8"))
-        }
+        self.scenarios = set()
+        self.repeated = set()
+        for path in files:
+            if "archive" in path.relative_to(root).parts[:2]:
+                continue
+            names = [f"{path.parent.name}: {name}" for name in SCENARIO.findall(path.read_text(encoding="utf-8"))]
+            # Only within a file: a change in progress repeats the scenarios it modifies.
+            self.repeated |= {name for name in names if names.count(name) > 1}
+            self.scenarios |= set(names)
         self.linked = set()
         self.proven = set()
 
@@ -46,8 +49,10 @@ class SpecCheck:
     def problems(self):
         if not self.scenarios:
             return ["no scenarios found"]
-        return [f"no passing test: {name}" for name in sorted(self.scenarios - self.proven)] + [
-            f"unknown scenario: {name}" for name in sorted(self.linked - self.scenarios)
+        return [
+            *(f"no passing test: {name}" for name in sorted(self.scenarios - self.proven)),
+            *(f"unknown scenario: {name}" for name in sorted(self.linked - self.scenarios)),
+            *(f"repeated scenario: {name}" for name in sorted(self.repeated)),
         ]
 
     def pytest_sessionfinish(self, session, exitstatus):
