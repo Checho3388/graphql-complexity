@@ -20,7 +20,7 @@ rules:
     - Include a scenario for how a client could abuse the change, if there is one.
     - Keep scenario names unique within a spec. Tests refer to them by name.
   tasks:
-    - For each scenario, first write a test marked `@pytest.mark.spec("<spec>: <scenario>")` and see it fail.
+    - 'For each scenario, first write a test marked `@pytest.mark.spec("<spec>: <scenario>")` and see it fail.'
     - Break the implementation on purpose and confirm that the linked tests fail.
     - Finish with the full test suite using `--check-specs`, then ruff.
 
